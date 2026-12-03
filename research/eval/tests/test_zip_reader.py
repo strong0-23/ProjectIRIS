@@ -406,27 +406,16 @@ def test_every_planner_accepts_one_wrapping_folder(server: FakeServer, tmp_path:
         assert got[0] == got[1] and got[0], ds
 
 
-def test_tabrecset_images_next_to_their_annotations_inside_a_wrapper(server: FakeServer, tmp_path: Path) -> None:
-    from test_pack_fetch import fake_bytes, make_zip
+def test_diagnose_tabrecset_real_layout_finds_the_pages(server: FakeServer, tmp_path: Path) -> None:
+    from test_pack_fetch import serve_tabrecset, tabrecset_archive
 
-    members = {}
-    ann = {"shapes": [{"label": "1-1-1-1-A", "group_id": 0}]}
-    for i in range(8):
-        for sub in ("TSR_TCR_annotation", "TD_annotation"):
-            members[f"TabRecSet (CurveTabSet)/{sub}/English/all-line/e{i}.jpg"] = fake_bytes(f"{sub}{i}", 300)
-            members[f"TabRecSet (CurveTabSet)/{sub}/English/all-line/e{i}.json"] = json.dumps(ann).encode()
-        members[f"TabRecSet (CurveTabSet)/TSR_TCR_annotation/English/three-line/e{i}.jpg"] = b"generated"
-        members[f"TabRecSet (CurveTabSet)/TSR_TCR_annotation/Chinese/all-line/c{i}.jpg"] = b"zh"
-    data = make_zip(members)
-    files = [{"id": 7, "name": "TabRecSet (CurveTabSet).zip", "size": len(data),
-              "download_url": server.add("/files/7", data)}]
-    server.add("/api/articles/20647788", json.dumps({"files": files}).encode())
-    m = _manifest("tabrecset", {"api": server.url("/api")}, sample_per_category=5)
-    r = _run(m, tmp_path)
-    assert r.counts == {"tables": {"available": 8, "dev": 3, "heldout": 2}}
-    pack = json.loads((tmp_path / "data/raw/tabrecset/pack.json").read_text())
-    for f in pack["files"].values():
-        assert "/TSR_TCR_annotation/English/all-line/" in f["image"]  # the image beside its annotation
+    m = _manifest("tabrecset", {"api": serve_tabrecset(server, tabrecset_archive(7))})
+    out: list[str] = []
+    assert diagnose(m, data_root=tmp_path / "data", lock_dir=tmp_path / "locks", log=out.append) == 0
+    text = "\n".join(out)
+    assert "OK: 7 pages (tables 7)" in text
+    assert "image=TabRecSet (CurveTabSet)/image/english_all-line/e0.jpg" in text
+    assert not (tmp_path / "data").exists() and not (tmp_path / "locks").exists()
 
 
 def test_tabrecset_unknown_layout_prints_what_it_found(server: FakeServer, tmp_path: Path) -> None:

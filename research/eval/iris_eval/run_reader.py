@@ -1,7 +1,8 @@
 """Run a candidate reader over the pages of one split and write its predictions.
 
-    python -m iris_eval.run_reader --reader tesseract --dataset pubtabnet-final-eval \
+    py eval/run_reader.py --reader tesseract --dataset pubtabnet-final-eval \
         --split dev --out eval/.data/runs/tesseract-dev/predictions
+    py eval/run_reader.py ... --private-dir D:/IRIS-private      # also read your own photos
 
 Writes ``<out>/<dataset>/<key>.json`` (one IRIS document per page) and ``<out>/run.json``.
 Held-out pages are refused without ``--heldout-scoring-run`` (E2). A page the reader fails on
@@ -21,6 +22,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .gt import CATEGORIES
+from .private import PRIVATE_DIR_HELP, PrivateDataError, require_private_root
 from .readers import get_reader
 from .score import HELDOUT_FLAG, collect_entries
 
@@ -29,7 +31,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--reader", required=True)
     ap.add_argument("--dataset", action="append", default=[])
-    ap.add_argument("--private", action="store_true", help="also read $OCR_PRIVATE_DATA (clean copies only)")
+    ap.add_argument("--private", action="store_true", help="also read your private photos (clean copies only)")
+    ap.add_argument("--private-dir", type=Path, help=PRIVATE_DIR_HELP + "; implies --private")
     ap.add_argument("--private-category", choices=CATEGORIES, default=None,
                     help="category of private photos kept directly in the folder")
     ap.add_argument("--split", choices=["dev", "heldout"], default="dev")
@@ -40,11 +43,17 @@ def main(argv: list[str] | None = None) -> int:
     if a.split == "heldout" and not a.heldout_ok:
         print(f"refusing to run on held-out without {HELDOUT_FLAG} (E2)", file=sys.stderr)
         return 2
-    entries = collect_entries(a.dataset, a.private, a.split, a.private_category)
+    private = a.private or a.private_dir is not None
+    try:
+        private_dir = require_private_root(a.private_dir) if private else None
+    except PrivateDataError as exc:
+        print(f"run_reader: {exc}", file=sys.stderr)
+        return 1
+    entries = collect_entries(a.dataset, private, a.split, a.private_category, private_dir)
     if a.limit is not None:
         entries = entries[: a.limit]
     if not entries:
-        print("no pages (prepare a dataset or set OCR_PRIVATE_DATA)", file=sys.stderr)
+        print("no pages (prepare a dataset, or give --private-dir <folder>)", file=sys.stderr)
         return 1
     reader = get_reader(a.reader)
     failures = 0
@@ -66,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     run = {
         "reader": reader.describe(),
         "split": a.split,
-        "datasets": a.dataset + (["private"] if a.private else []),
+        "datasets": a.dataset + (["private"] if private else []),
         "pages": len(entries),
         "failures": failures,
         "wall_seconds": time.perf_counter() - t0,

@@ -34,7 +34,7 @@ known-first-party = ["iris_eval", "conftest"]
 [tool.mypy]
 strict = true
 packages = ["iris_eval"]
-# eval/fetch_pack.py and eval/export_dev.py add research/eval to sys.path at run time; this lets
+# The eval/*.py scripts add research/eval to sys.path at run time; this lets
 # mypy find iris_eval when it checks them from any directory with this config file.
 mypy_path = "$MYPY_CONFIG_FILE_DIR"
 

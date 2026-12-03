@@ -1,6 +1,12 @@
 """The private slot: the owner's own photos, outside the repository (docs/DECISIONS.md O7).
 
-``OCR_PRIVATE_DATA`` points at one folder the owner keeps adding to. Two layouts, mixable::
+One folder the owner keeps adding to, named with ``--private-dir <folder>`` on every command that
+uses it, else by ``OCR_PRIVATE_DATA``. From the repository root, without setting anything::
+
+    py eval/private.py status --private-dir D:/IRIS-private
+    py eval/private.py mark-seen --private-dir D:/IRIS-private
+
+Two layouts, mixable::
 
     $OCR_PRIVATE_DATA/
       <category>/<photo>.<png|jpg|jpeg|tif|tiff|webp|heic>   category folders
@@ -83,9 +89,28 @@ class PrivateDataError(RuntimeError):
     pass
 
 
-def private_root() -> Path | None:
+def private_root(private_dir: Path | str | None = None) -> Path | None:
+    """The private folder: ``private_dir`` (``--private-dir``) when given, else ``OCR_PRIVATE_DATA``,
+    else None. A folder given with ``--private-dir`` must exist (it is never created)."""
+    if private_dir is not None and str(private_dir).strip():
+        p = Path(private_dir).expanduser().resolve()
+        if not p.is_dir():
+            raise PrivateDataError("--private-dir: that folder does not exist")
+        return p
     v = os.environ.get(PRIVATE_ENV)
     return Path(v).resolve() if v else None
+
+
+def require_private_root(private_dir: Path | str | None = None) -> Path:
+    """``private_root`` for a command that needs the folder: a missing one is an error, never an
+    empty result."""
+    root = private_root(private_dir)
+    if root is None:
+        raise PrivateDataError(f"no private folder: add --private-dir <folder> (or set {PRIVATE_ENV})")
+    return root
+
+
+PRIVATE_DIR_HELP = f"your private photo folder (default: the {PRIVATE_ENV} variable, if set)"
 
 
 def _sha256(path: Path) -> str:
@@ -381,6 +406,7 @@ def main(argv: list[str] | None = None) -> int:
     st = sub.add_parser("status", help="assign new photos and print counts per category and split")
     ms = sub.add_parser("mark-seen", help="add every photo now in the folder to the seen list (all become dev)")
     for p in (st, ms):
+        p.add_argument("--private-dir", type=Path, help=PRIVATE_DIR_HELP)
         p.add_argument("--seen-list", type=Path)
         p.add_argument("--private-category", choices=CATEGORIES,
                        help=f"category of photos directly in the folder (default: {FLAT_CONFIG} or receipts)")
@@ -390,9 +416,10 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     try:
         if a.cmd in ("status", "mark-seen"):
-            root = private_root()
-            if root is None:
-                print(f"{PRIVATE_ENV} is not set", file=sys.stderr)
+            try:
+                root = require_private_root(a.private_dir)
+            except PrivateDataError as exc:
+                print(f"private: {exc}", file=sys.stderr)
                 return 2
             if a.cmd == "status":
                 out = status(root, load_seen(a.seen_list, root), a.private_category)

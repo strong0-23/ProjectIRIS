@@ -1,5 +1,9 @@
 """Score a reader's predictions against ground truth, per page, per category and per split.
 
+    py eval/score.py --predictions eval/.data/runs/tesseract-dev/predictions \
+        --dataset pubtabnet-final-eval --split dev --out eval/.data/runs/tesseract-dev
+    py eval/score.py ... --private-dir D:/IRIS-private     # also score your own photos
+
 Predictions are one IRIS document JSON per page at ``<predictions>/<dataset>/<key>.json``
 (``run_reader`` writes them; a reader run elsewhere, e.g. on a GPU machine, can write the same
 layout). A page with no prediction is scored as an empty output and counted in
@@ -28,7 +32,7 @@ from .index import IndexEntry, load_index
 from .kv import score_pairs
 from .manifests import EVAL_ONLY_USES, list_manifests
 from .normalize import NORMALISATION_VERSION
-from .private import load_private, read_private_gt
+from .private import PRIVATE_DIR_HELP, PrivateDataError, load_private, read_private_gt, require_private_root
 from .silent import cell_silent_errors, word_silent_errors
 from .teds import match_tables
 from .textmetrics import score_text
@@ -250,12 +254,14 @@ def _gt_for(entry: IndexEntry) -> PageGT:
 
 
 def collect_entries(datasets: list[str], private: bool, split: str,
-                    private_category: str | None = None) -> list[IndexEntry]:
+                    private_category: str | None = None, private_dir: Path | None = None) -> list[IndexEntry]:
+    """Pages of ``datasets`` in ``split``, plus the private photos when ``private`` (folder:
+    ``private_dir``, else ``OCR_PRIVATE_DATA``)."""
     entries: list[IndexEntry] = []
     for d in datasets:
         entries += [e for e in load_index(d) if e.split == split]
     if private:
-        entries += load_private(split, category=private_category)
+        entries += load_private(split, root=private_dir, category=private_category)
     return entries
 
 
@@ -281,7 +287,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--predictions", type=Path, required=True)
     ap.add_argument("--dataset", action="append", default=[], help="prepared dataset id (repeatable)")
-    ap.add_argument("--private", action="store_true", help="also score $OCR_PRIVATE_DATA")
+    ap.add_argument("--private", action="store_true", help="also score your private photos")
+    ap.add_argument("--private-dir", type=Path, help=PRIVATE_DIR_HELP + "; implies --private")
     ap.add_argument("--private-category", choices=CATEGORIES, default=None,
                     help="category of private photos kept directly in the folder (default: iris-private.json "
                          "or receipts)")
@@ -296,9 +303,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"refusing to score held-out without {HELDOUT_FLAG} (E2: held-out is for reporting only)",
               file=sys.stderr)
         return 2
-    entries = collect_entries(a.dataset, a.private, a.split, a.private_category)
+    private = a.private or a.private_dir is not None
+    try:
+        private_dir = require_private_root(a.private_dir) if private else None
+    except PrivateDataError as exc:
+        print(f"score: {exc}", file=sys.stderr)
+        return 1
+    entries = collect_entries(a.dataset, private, a.split, a.private_category, private_dir)
     if not entries:
-        print("no pages to score (prepare a dataset or set OCR_PRIVATE_DATA)", file=sys.stderr)
+        print("no pages to score (prepare a dataset, or give --private-dir <folder>)", file=sys.stderr)
         return 1
     pages, thr = run_scoring(entries, a.predictions, a.conf_threshold)
     run = {
@@ -308,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
         "normalisation": NORMALISATION_VERSION,
         "confidence_threshold": thr,
         "splits": [a.split],
-        "datasets": a.dataset + (["private"] if a.private else []),
+        "datasets": a.dataset + (["private"] if private else []),
     }
     aggs = aggregate_all(pages)
     a.out.mkdir(parents=True, exist_ok=True)

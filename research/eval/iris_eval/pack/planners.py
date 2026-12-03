@@ -205,59 +205,53 @@ def smartdoc(ctx: Context) -> list[Page]:
     return pages
 
 
-_TABRECSET_GENERATED = ("three", "noline", "generated", "chinese")
+# The archive's layout, from the owner's ``--diagnose tabrecset`` (WO-005), inside the wrapping folder
+# 'TabRecSet (CurveTabSet)': ``TSR_TCR_annotation/{chinese,english}/<name>.json`` and
+# ``image/{chinese,english}_{all-line,no-line,three-line}/<name>.jpg`` (plus ``TD annotation/``).
+# ``all-line`` holds every English table (5,316, as many as the annotations); ``no-line`` and
+# ``three-line`` are generated copies of tables with the same names.
+_TABRECSET_ANNOTATIONS = ("tsr_tcr_annotation", "english")
+_TABRECSET_IMAGES = ("image", "english_all-line")
+_TABRECSET_IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".tif", ".tiff")  # .jpg in the real archive
 
 
 def tabrecset(ctx: Context) -> list[Page]:
-    """English original tables: an image and a TSR/TCR annotation (labelme JSON) with the same stem.
-
-    The documented names: ``TSR_TCR_annotation/.../English/<name>.json``; images under an English
-    folder. Generated three-line / no-line copies and Chinese tables are skipped. An image may sit in
-    the annotation folder itself (labelme keeps the image next to its JSON); when one stem has
-    several images, the one in the annotation's own folder wins, then the one outside any annotation
-    folder; anything still ambiguous stops the run with counts.
+    """English tables: ``TSR_TCR_annotation/english/<name>.json`` paired with
+    ``image/english_all-line/<name>.jpg`` (same stem). The ``english_no-line`` and
+    ``english_three-line`` copies, ``TD annotation/`` and everything Chinese are ignored. Folder
+    names are compared without regard to case and must be the file's own two parent folders (so the
+    wrapping folder, or any further one, does not matter). Annotations without an image, and images
+    without an annotation, are counted in the log and left out.
     """
-    names = [n for n in ctx.names("archive") if not _junk(n)]
+    names = [n for n in ctx.names("archive") if not _junk(n) and not n.endswith("/")]
 
-    def parts(n: str) -> list[str]:
-        return [_norm(x) for x in PurePosixPath(n).parts[:-1]]
-
-    def english_original(n: str) -> bool:
-        ps = parts(n)
-        return "english" in ps and not any(g in x for x in ps for g in _TABRECSET_GENERATED)
-
-    def in_annotation_folder(n: str) -> bool:
-        return any("annotation" in x or x.startswith(("tsr", "td")) for x in parts(n))
+    def parents(n: str) -> tuple[str, ...]:
+        return tuple(x.lower() for x in PurePosixPath(n).parts[-3:-1])
 
     anns: dict[str, str] = {}
+    imgs: dict[str, str] = {}
+    rank: dict[str, int] = {}
     for n in sorted(names):
-        if n.lower().endswith(".json") and english_original(n) and any("tsr" in x for x in parts(n)):
-            anns.setdefault(PurePosixPath(n).stem, n)
-    _need(anns, "TSR_TCR_annotation/.../English/<name>.json", ctx, "archive")
-    imgs: dict[str, list[str]] = {}
-    for n in sorted(names):
-        if PurePosixPath(n).suffix.lower() in IMAGE_EXTS and english_original(n):
-            imgs.setdefault(PurePosixPath(n).stem, []).append(n)
-    pages = []
-    ambiguous = 0
-    for stem, ann in sorted(anns.items()):
-        cands = imgs.get(stem, [])
-        if len(cands) > 1:
-            here = [c for c in cands if PurePosixPath(c).parent == PurePosixPath(ann).parent]
-            cands = here or [c for c in cands if not in_annotation_folder(c)] or cands
-        if len(cands) > 1:
-            ambiguous += 1
-            continue
-        if cands:
-            pages.append(Page(stem, "tables", [ctx.member_ref("archive", cands[0], "image"),
-                                               ctx.member_ref("archive", ann, "annotation")]))
-    if ambiguous:
-        raise FetchError(f"{ctx.dataset}: {ambiguous} annotations match several English images with the same "
-                         "name in different folders; run --diagnose tabrecset and report its output")
+        p = PurePosixPath(n)
+        ext = p.suffix.lower()
+        if parents(n) == _TABRECSET_ANNOTATIONS and ext == ".json":
+            anns.setdefault(p.stem, n)
+        elif parents(n) == _TABRECSET_IMAGES and ext in _TABRECSET_IMAGE_EXTS:
+            r = _TABRECSET_IMAGE_EXTS.index(ext)
+            if p.stem not in imgs or r < rank[p.stem]:
+                imgs[p.stem], rank[p.stem] = n, r
+    _need(anns, "TSR_TCR_annotation/english/<name>.json", ctx, "archive")
+    _need(imgs, "image/english_all-line/<name>.jpg", ctx, "archive")
+    pages = [Page(stem, "tables", [ctx.member_ref("archive", imgs[stem], "image"),
+                                   ctx.member_ref("archive", anns[stem], "annotation")])
+             for stem in sorted(set(anns) & set(imgs))]
+    ctx.log(f"{ctx.dataset}: {len(anns)} English TSR/TCR annotations, {len(imgs)} images in "
+            f"image/english_all-line, {len(pages)} pairs"
+            + (f" ({len(anns) - len(pages)} annotations without an image, {len(imgs) - len(pages)} images "
+               "without an annotation, left out)" if len(pages) != max(len(anns), len(imgs)) else ""))
     if not pages:
-        ctx.log(f"{ctx.dataset}: {len(anns)} English TSR annotations, "
-                f"{sum(len(v) for v in imgs.values())} English images, none with the same name")
-        _need([], "English original images with a TSR_TCR annotation", ctx, "archive")
+        raise FetchError(f"{ctx.dataset}: no annotation in TSR_TCR_annotation/english has an image with the same "
+                         "name in image/english_all-line; run --diagnose tabrecset and report its output")
     return pages
 
 

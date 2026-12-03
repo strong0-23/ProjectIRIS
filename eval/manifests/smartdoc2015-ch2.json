@@ -54,7 +54,8 @@
   "The main public source of hard-condition phone photos with full text ground truth.",
   "Several photos per source document: the converter must split by source document (all captures of one document in the same split) to keep held-out unseen.",
   "Split by source document (iris-split/1-grouped): the run stops if grouping does not give the 35 test documents.",
-  "Folder and file naming inside testDataset.zip are not documented publicly; the planner pairs images and text files by stem and fails loudly otherwise."
+  "Folder and file naming inside testDataset.zip are not documented publicly; the planner pairs images and text files by stem and fails loudly otherwise.",
+  "WO-004: the owner's first run stopped with 'Truncated file header' on a member: the archive's member offsets beyond 4 GB are most likely stored modulo 2^32 (no ZIP64 records), which zipfile resolves past the end of the file. The harness's reader finds each member's real offset from its local header; --diagnose smartdoc2015-ch2 reports the ZIP64 state. Zenodo sends no ETag (size is locked)."
  ],
  "pack": {
   "planner": "smartdoc",

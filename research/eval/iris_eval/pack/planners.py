@@ -6,7 +6,9 @@ files each page needs. It never looks at page content: the split rule then picks
 
 Layouts were taken from each dataset's documentation (see the manifest notes) and could not be
 checked against the real archives from the sandbox. Where a layout assumption fails, the planner
-stops with counts of what it found (never a guess), so the owner can report it.
+prints the folder layout it found (folders, file counts per extension, a few names) and stops,
+never guessing, so the owner can report it. Names are seen without a single wrapping folder
+(``sources.wrapping_folder``).
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 from .remote import FetchError
-from .sources import Context, FileRef
+from .sources import Context, FileRef, is_junk
 
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".tif", ".tiff")
 
@@ -33,9 +35,32 @@ class Page:
     attrs: dict[str, Any] = field(default_factory=dict)
 
 
-def _junk(name: str) -> bool:
-    p = PurePosixPath(name)
-    return "__MACOSX" in p.parts or p.name.startswith("._") or p.name == ".DS_Store"
+_junk = is_junk
+
+
+def layout_summary(names: Iterable[str], depth: int = 3, max_folders: int = 40, examples: int = 3) -> list[str]:
+    """Folders (to ``depth`` levels) with file counts per extension and the first few names:
+    what an owner can paste to the orchestrator when a layout is not the documented one."""
+    folders: dict[str, dict[str, int]] = {}
+    firsts: dict[str, list[str]] = {}
+    for n in sorted(names):
+        if _junk(n) or n.endswith("/"):
+            continue
+        p = PurePosixPath(n)
+        folder = "/".join(p.parts[:-1][:depth]) or "."
+        ext = p.suffix.lower() or "(none)"
+        c = folders.setdefault(folder, {})
+        c[ext] = c.get(ext, 0) + 1
+        f = firsts.setdefault(folder, [])
+        if len(f) < examples:
+            f.append(p.name if len(p.parts) - 1 <= depth else "/".join(p.parts[depth:]))
+    lines = []
+    for folder in sorted(folders)[:max_folders]:
+        counts = ", ".join(f"{ext} {k}" for ext, k in sorted(folders[folder].items(), key=lambda kv: -kv[1]))
+        lines.append(f"  {folder}/: {counts}; e.g. {', '.join(firsts[folder])}")
+    if len(folders) > max_folders:
+        lines.append(f"  ... {len(folders) - max_folders} more folders")
+    return lines
 
 
 def _norm(s: str) -> str:
@@ -64,12 +89,19 @@ def by_folder_stem(names: Iterable[str], folder: str | None, exts: tuple[str, ..
     return out
 
 
-def _need(found: dict[str, str], what: str, ctx: Context, source: str) -> None:
+def _need(found: dict[str, str] | list[Any], what: str, ctx: Context, source: str) -> None:
     if not found:
-        folders = sorted({PurePosixPath(n).parts[0] for n in ctx.names(source) if not _junk(n)})[:12]
+        names = ctx.names(source)
+        folders = sorted({PurePosixPath(n).parts[0] for n in names if not _junk(n) and "/" in n})[:12]
+        wrap = ctx.prefix.get(source)
+        ctx.log(f"{ctx.dataset}: layout of {source!r}" + (f" (inside {wrap!r})" if wrap else "") + ":")
+        for line in layout_summary(names):
+            ctx.log(line)
         raise FetchError(
-            f"{ctx.dataset}: expected {what} in {source!r} but found none; top-level folders: {folders}. "
-            "The archive layout differs from the documented one: report this to the orchestrator."
+            f"{ctx.dataset}: expected {what} in {source!r} but found none; top-level folders"
+            + (f" inside {wrap!r}" if wrap else "") + f": {folders}. The archive layout differs from the "
+            "documented one: report this to the orchestrator with the layout printed above (or the output of "
+            f"--diagnose {ctx.dataset})."
         )
 
 
@@ -83,7 +115,8 @@ def _whole_ref(ctx: Context, source: str, role: str) -> FileRef:
 def pubtabnet(ctx: Context) -> list[Page]:
     with ctx.file_path("gt").open(encoding="utf-8") as f:
         names = sorted(json.load(f))
-    members = {PurePosixPath(n).name: n for n in ctx.names("images") if n.endswith(".png") and not _junk(n)}
+    members = {PurePosixPath(n).name: ctx.full_name("images", n) for n in ctx.names("images")
+               if n.endswith(".png") and not _junk(n)}
     gt = _whole_ref(ctx, "gt", "gt")
     pages = []
     for name in names:
@@ -172,34 +205,59 @@ def smartdoc(ctx: Context) -> list[Page]:
     return pages
 
 
-_TABRECSET_SKIP = ("three", "noline", "generated", "tsr", "tdannotation", "chinese")
+_TABRECSET_GENERATED = ("three", "noline", "generated", "chinese")
 
 
 def tabrecset(ctx: Context) -> list[Page]:
+    """English original tables: an image and a TSR/TCR annotation (labelme JSON) with the same stem.
+
+    The documented names: ``TSR_TCR_annotation/.../English/<name>.json``; images under an English
+    folder. Generated three-line / no-line copies and Chinese tables are skipped. An image may sit in
+    the annotation folder itself (labelme keeps the image next to its JSON); when one stem has
+    several images, the one in the annotation's own folder wins, then the one outside any annotation
+    folder; anything still ambiguous stops the run with counts.
+    """
     names = [n for n in ctx.names("archive") if not _junk(n)]
 
-    def parts(n: str) -> set[str]:
-        return {_norm(x) for x in PurePosixPath(n).parts[:-1]}
+    def parts(n: str) -> list[str]:
+        return [_norm(x) for x in PurePosixPath(n).parts[:-1]]
 
-    def original_english(n: str) -> bool:
+    def english_original(n: str) -> bool:
         ps = parts(n)
-        return "english" in ps and not any(any(s in x for s in _TABRECSET_SKIP) for x in ps)
+        return "english" in ps and not any(g in x for x in ps for g in _TABRECSET_GENERATED)
 
-    imgs = sorted(n for n in names if PurePosixPath(n).suffix.lower() in IMAGE_EXTS and original_english(n))
-    anns = {PurePosixPath(n).stem: n for n in sorted(names)
-            if n.lower().endswith(".json") and "english" in parts(n) and any("tsr" in x for x in parts(n))}
+    def in_annotation_folder(n: str) -> bool:
+        return any("annotation" in x or x.startswith(("tsr", "td")) for x in parts(n))
+
+    anns: dict[str, str] = {}
+    for n in sorted(names):
+        if n.lower().endswith(".json") and english_original(n) and any("tsr" in x for x in parts(n)):
+            anns.setdefault(PurePosixPath(n).stem, n)
     _need(anns, "TSR_TCR_annotation/.../English/<name>.json", ctx, "archive")
-    stems = [PurePosixPath(n).stem for n in imgs]
-    if len(set(stems)) != len(stems):
-        raise FetchError(f"{ctx.dataset}: image names are not unique among English originals; report this")
+    imgs: dict[str, list[str]] = {}
+    for n in sorted(names):
+        if PurePosixPath(n).suffix.lower() in IMAGE_EXTS and english_original(n):
+            imgs.setdefault(PurePosixPath(n).stem, []).append(n)
     pages = []
-    for n in imgs:
-        stem = PurePosixPath(n).stem
-        if stem in anns:
-            pages.append(Page(stem, "tables", [ctx.member_ref("archive", n, "image"),
-                                               ctx.member_ref("archive", anns[stem], "annotation")]))
+    ambiguous = 0
+    for stem, ann in sorted(anns.items()):
+        cands = imgs.get(stem, [])
+        if len(cands) > 1:
+            here = [c for c in cands if PurePosixPath(c).parent == PurePosixPath(ann).parent]
+            cands = here or [c for c in cands if not in_annotation_folder(c)] or cands
+        if len(cands) > 1:
+            ambiguous += 1
+            continue
+        if cands:
+            pages.append(Page(stem, "tables", [ctx.member_ref("archive", cands[0], "image"),
+                                               ctx.member_ref("archive", ann, "annotation")]))
+    if ambiguous:
+        raise FetchError(f"{ctx.dataset}: {ambiguous} annotations match several English images with the same "
+                         "name in different folders; run --diagnose tabrecset and report its output")
     if not pages:
-        _need({}, "English original images with a TSR_TCR annotation", ctx, "archive")
+        ctx.log(f"{ctx.dataset}: {len(anns)} English TSR annotations, "
+                f"{sum(len(v) for v in imgs.values())} English images, none with the same name")
+        _need([], "English original images with a TSR_TCR annotation", ctx, "archive")
     return pages
 
 

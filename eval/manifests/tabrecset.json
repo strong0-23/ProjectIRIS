@@ -45,7 +45,8 @@
   "Use the English subset only.",
   "phone-photos-hard: not assigned from TabRecSet, because the annotations carry no capture-condition label; all pages count as tables.",
   "The figshare file list could not be read from the sandbox (shell and web fetch both refused). fetch_pack resolves it from the figshare API and stops with the file list if the name pattern does not match exactly one archive.",
-  "Generated border-incomplete copies share file names with their originals, so only originals are used (no copy of a held-out table can be in dev)."
+  "Generated border-incomplete copies share file names with their originals, so only originals are used (no copy of a held-out table can be in dev).",
+  "WO-004: the archive wraps everything in one top-level folder ('TabRecSet (CurveTabSet)'); planners now see names without a single wrapping folder. The planner also accepts images stored next to their TSR annotation; if the layout is still not found it prints the folders it found and stops."
  ],
  "pack": {
   "planner": "tabrecset",

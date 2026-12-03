@@ -44,8 +44,10 @@ asks. You need about **2 GB** of free disk space.
    repository. Without it, BLN600 is skipped with a one-line message and everything else is
    fetched.
    It prints a short table at the end: pages per dataset, category and split, and how much was
-   downloaded. A line `NOT FETCHED: ...` means a dataset failed; copy that line to the
-   orchestrator. Nothing needs to be installed for this step.
+   downloaded. A line `NOT FETCHED: ...` means a dataset failed: run
+   `py eval\fetch_pack.py --diagnose <dataset> --accept-eval-only` for it and copy that line and
+   the diagnosis to the orchestrator (see "`--diagnose`" below). Nothing needs to be installed for
+   this step.
 5. **Install the harness requirements** (once):
    ```
    py -m pip install -r research\eval\requirements.txt
@@ -108,10 +110,37 @@ For each dataset with a `pack` in its manifest:
 6. Writes `raw/<dataset>/pack.json` (`iris-pack/1`: the page list with categories, groups and
    a few attributes, and the files of each selected page by role) and prints the summary.
 
+Archives are read by the harness's own small reader (`iris_eval/pack/zipread.py`, standard
+library only): ZIP64 records and extra fields for sizes and offsets above 4 GB; archives over 4 GB
+written *without* ZIP64 (offsets stored modulo 2^32: each member's real offset is found by
+checking its local header); every member's local header is read with its own name and extra
+lengths and must carry the member's name before any data is read; methods stored, deflate,
+Deflate64, bzip2, LZMA, xz and (Python 3.14+) zstd; ZipCrypto and WinZip AES passwords. Every
+range answer must be `206` with a `Content-Range` naming exactly the bytes asked for; a host that
+ignores ranges is never read as if it honoured them. When every member of an archive sits under
+one top-level folder, planners see the names without it (storage paths and locks keep the full
+member name).
+
 Archive members are stored under `raw/<dataset>/<source>/<member path>`; paths are checked for
 Windows rules (no `..`, drive letters, reserved names such as `CON`, or `<>:"|?*`), and a path
 longer than 120 characters is stored under `<source>/_long/<hash><ext>` to stay within Windows'
 260-character limit.
+
+### `--diagnose <dataset>`: what an archive looks like (no content)
+
+```
+py eval\fetch_pack.py --diagnose smartdoc2015-ch2
+py eval\fetch_pack.py --diagnose bln600 --accept-eval-only      (no password needed)
+```
+
+It reads only archive directories, a few local file headers and (for figshare) the item's file
+list, and prints: what the host answered to a one-byte range request (status, `Content-Range`,
+`Accept-Ranges`, ETag) and whether that counts as honouring ranges; entry counts; compression
+methods by number and name (and the real method inside WinZip AES); encryption; ZIP64 records and
+extra fields, members beyond 4 GB, offsets stored modulo 2^32; a single wrapping folder; the folder
+layout (folders to three levels, files per extension, first names); and what the page planner
+makes of it. It writes nothing (no lock, split or data) and exits with 3 when it finds a problem.
+Copy its whole output to the orchestrator.
 
 ## Datasets (manifests as of 23 Nov 2026)
 
@@ -173,18 +202,25 @@ prints counts, never document content, and results never contain text.
 
 ## Your own photos: `OCR_PRIVATE_DATA` (O7)
 
-One private folder on your PC that you keep adding to, outside the repository:
+One private folder on your PC that you keep adding to, outside the repository. Photos can sit
+directly in it, or in category folders, or both:
 
 ```
 %OCR_PRIVATE_DATA%\
-  receipts\IMG_0412.jpg
-  receipts\IMG_0412.gt.json          optional ground truth (or IMG_0412.jpg.gt.json)
-  phone-photos-hard\IMG_0533.jpg
+  IMG_0412.jpg                        a photo directly in the folder (category: see below)
+  IMG_0412.jpg.gt.json                optional ground truth (or IMG_0412.gt.json)
+  phone-photos-hard\IMG_0533.jpg      a photo in a category folder
+  iris-private.json                   optional: {"category": "receipts"}
   .iris-split.json                    written by the harness: the frozen split of every photo
+  .iris-seen.txt                      written by "mark-seen": photos agents have seen
+  .iris-clean\                        written by the harness: clean copies (no EXIF, no GPS)
 ```
 
-- Folders are the categories: `receipts`, `invoices`, `forms`, `letters-and-reports`, `tables`,
+- Category folders: `receipts`, `invoices`, `forms`, `letters-and-reports`, `tables`,
   `book-or-scanned-pages`, `screenshots`, `phone-photos-hard`. Other folders are skipped.
+- A photo directly in the folder takes its category from `--private-category <category>` (on
+  `status`, `mark-seen`, `run_reader`, `score` and `export_dev.py`), else from
+  `iris-private.json` in the folder, else `receipts`.
 - Set the folder once: `setx OCR_PRIVATE_DATA "D:\IRIS-private"` (Windows; open a new Command
   Prompt afterwards) or `export OCR_PRIVATE_DATA=...`.
 - **Split rule `iris-private/1`**: the first time the harness sees a photo it assigns it and
@@ -193,46 +229,54 @@ One private folder on your PC that you keep adding to, outside the repository:
   `int(sha256("iris-private/1:" + sha256(photo bytes))[:8], 16) < 0.6 * 2^32`, else held-out.
   Assignments never change, except that a held-out photo that later appears on the seen list
   moves to dev. A renamed or moved photo keeps its assignment.
-- **Seen list**: photos agents already saw during SplitLah. A text file anywhere outside the
-  repository, one entry per line: the photo's file name, `<category>/<file name>`, or its sha256;
-  `#` starts a comment. Give its path with `OCR_PRIVATE_SEEN` (or `--seen-list` for `status`).
+- **Seen list**: photos agents already saw. A text file outside the repository, one entry per
+  line: the photo's file name, `<category>/<file name>`, or its sha256; `#` starts a comment. Given
+  with `--seen-list`, else `OCR_PRIVATE_SEEN`, else `.iris-seen.txt` in the private folder.
+- **Mark every current photo as seen** (all become development only, O7):
+  `py -m iris_eval.private mark-seen` (with `PYTHONPATH=research\eval`). It adds the sha256 of
+  every photo now in the folder to the seen list (`.iris-seen.txt` unless you name another) and
+  moves any held-out photo to dev. Photos you add later are assigned by the rule again.
+- **Location data.** Every photo the harness hands on (to a reader in `run_reader`, to `score`,
+  into the dev export) is a clean copy in `.iris-clean\`: orientation applied first, then EXIF
+  (including GPS), XMP, ICC profile, comments and anything after the image data removed. An
+  upright JPEG is cleaned losslessly (same pixels, checked); a rotated one is re-encoded with its
+  own quantisation tables; other formats become PNG. Your original photos are never modified. A
+  photo the harness cannot open (e.g. HEIC) is left out with a message, never copied as it is.
 - Check counts (no file names are printed):
-  `py -m iris_eval.private status` (with `PYTHONPATH=research\eval`).
+  `py -m iris_eval.private status`. It also prints `photos_with_gps`: how many of your originals
+  still carry GPS data.
 - Photos without ground truth are assigned but not scored until a `.gt.json` exists.
 
 ### Ground truth for your photos
 
 Either `iris-gt/1` (below; `id`, `dataset`, `category`, `split` and `image` can be left out) or a
-**SplitLah owner reference**, detected automatically (or convert one explicitly with
-`py -m iris_eval.private convert-splitlah ref.json --out IMG_0412.gt.json`).
+**SplitLah owner reference** (`*.reference.private.json`, format
+`splitlah-independent-reference-draft-1`), detected automatically by its `schema_version` (or
+converted explicitly with `py -m iris_eval.private convert-splitlah ref.json --out
+IMG_0412.jpg.gt.json`).
 
-SplitLah reference schema supported (`splitlah-ref/1`); every field except `items` is optional:
+The SplitLah format is the one in SplitLah's `tools/receipt-regression/reference-format`
+(`reference-template.json`, validator `reference-contract.mjs`). Every field is
+`{state, value | value_cents | quantity..., evidence}`; only fields in state `known` count. The
+reference is first checked with a Python port of SplitLah's validator (a failing reference is
+refused, with paths and codes only), then converted to key-value ground truth:
 
-```json
-{
-  "schema": "splitlah-ref/1",
-  "merchant": "Shop name",
-  "currency": "SGD",
-  "items": [
-    {"name": "Chicken rice", "quantity": 2, "amount": 900}
-  ],
-  "charges": {"service": 90, "gst": 81, "tax": null, "discount": -100, "rounding": -1},
-  "total": 1070
-}
-```
+| known field | pair `field` | `key` |
+|---|---|---|
+| `products[].description` | `item_name` | - |
+| `products[].quantity` (exact rational) | `item_quantity` (`3/2` -> `1.5`; `1/3` stays `1/3`) | item description |
+| `products[].unit_price` | `item_unit_price` | item description |
+| `products[].full_line_amount` | `item_amount` | item description |
+| `discounts[].printed_amount` | `discount` | its description |
+| `returns_and_adjustments[].printed_amount` | `adjustment` | its description |
+| `charges[].printed_amount` / `rate_basis_points` | from `kind`: `service_charge`, `gst`, `tax`, ... else `charge` / `<field>_rate` | its description |
+| `gst.printed_amount` / `gst.rate_basis_points` | `gst` / `gst_rate` (`900` -> `9%`) | - |
+| `preparation_extension.rounding.adjustments[].signed_amount` | `rounding` | its label |
+| `printed_payable_total` | `total` | - |
 
-- Amounts are **integer cents** (a string of digits is accepted; `"9.00"` is refused).
-  `items[].amount` is the line amount as printed.
-- Accepted aliases: `merchant` | `store` | `shop` (string, or an object with `name`);
-  item `name` | `description` | `item`, `quantity` | `qty`, `amount` | `amount_cents` |
-  `total_cents` | `line_total`; `total` | `printed_total` | `total_cents` | `printedTotal`.
-- `charges` is an object (`service` | `service_charge` | `svc`, `gst`, `tax` | `vat`, `discount`,
-  `rounding`, `subtotal`) or a list of `{"type": ..., "amount": ...}`. Zero or missing charges are
-  skipped; unknown charge types are ignored.
-- Result: key-value ground truth only (`text` and `tables` not annotated): `merchant`; per item
-  `item_name`, `item_quantity` (when given) and `item_amount` (key = item name); `service_charge`,
-  `gst`, `tax`, `discount`, `rounding`, `subtotal`; `total`. Amounts become canonical two-decimal
-  strings (`1070` -> `10.70`, `-100` -> `-1.00`).
+Money is integer cents, written as two decimals (`1070` -> `10.70`, `-100` -> `-1.00`). Known
+`annotation.photo_condition_tags` become `conditions`. `text` and `tables` are not annotated. The
+guessed `splitlah-ref/1` format of WO-003 is no longer accepted.
 
 ## Categories
 

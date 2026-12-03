@@ -11,6 +11,9 @@ eval/
   locks/<dataset>.lock.json  sizes and sha256 of every file fetch_pack wrote (no content)
   fetch_pack.py              sample-only download: just the pages the splits need (standard library only)
   export_dev.py              the development split as one zip, held-out never included
+  prepare.py                 convert a fetched dataset's split pages to ground truth
+  run_reader.py, score.py    run a reader over a split; score its predictions
+  private.py                 your own photos: status, mark-seen, SplitLah conversion
   download.py                whole-dataset download (WO-001; kept for small datasets)
   .data/                     git-ignored: raw/, gt/, index/, runs/, exports/
 ```
@@ -21,7 +24,7 @@ The data is downloaded on your PC (O6). You do this once, then again whenever th
 asks. You need about **2 GB** of free disk space.
 
 1. **Install Python.** Go to <https://www.python.org/downloads/windows/>, download the latest
-   Python 3.13 "Windows installer (64-bit)", run it, tick **"Add python.exe to PATH"**, then click
+   Python 3.14 "Windows installer (64-bit)", run it, tick **"Add python.exe to PATH"**, then click
    **Install Now**.
 2. **Install Git.** Go to <https://git-scm.com/download/win>, download the installer and accept
    the defaults.
@@ -57,13 +60,18 @@ asks. You need about **2 GB** of free disk space.
    py eval\export_dev.py --accept-eval-only
    ```
    It prints the size first, then writes `eval\.data\exports\iris-dev-<date>.zip`. That zip holds
-   only development pages; hand it to the orchestrator. Add `--include-private` to include your
-   own development photos (see "Your own photos" below). Never share the zip publicly.
+   only development pages; hand it to the orchestrator. Add `--include-private --private-dir <your folder>`
+   to include your own development photos (see "Your own photos" below). Never share the zip publicly.
 7. **Commit the new split and lock files** (IDs and hashes only, no content): ask the Git agent,
    or tell the orchestrator they were created (`eval\splits\*.json`, `eval\locks\*.lock.json`).
 
 Held-out pages stay on your PC. They are scored there (`--heldout-scoring-run`) and never
 exported or opened by an agent.
+
+Every command is a script in `eval\`, run from the repository folder exactly as written: each
+script finds the harness itself, so there is nothing to `set` first (no `PYTHONPATH`, no
+`$env:`), and the same line works in Command Prompt and PowerShell. `py eval\<script>.py --help`
+lists a script's options.
 
 ## Quick start (any machine)
 
@@ -71,18 +79,20 @@ exported or opened by an agent.
 python eval/fetch_pack.py --list                       # datasets, licence use, estimated download
 python eval/fetch_pack.py --all --accept-eval-only     # fetch every pack the licence gate allows
 pip install -r research/eval/requirements.txt          # plus Tesseract 5 with eng for the baseline
-export PYTHONPATH=research/eval
-python -m iris_eval.prepare cord-v2                    # converts the split's pages, checks the frozen split
+python eval/prepare.py cord-v2                         # converts the split's pages, checks the frozen split
 python eval/export_dev.py --accept-eval-only           # dev zip (prepares every fetched dataset first)
 python eval/export_dev.py --import iris-dev.zip --data-dir <empty folder>   # receiving side (e.g. the sandbox)
-python -m iris_eval.run_reader --reader tesseract --dataset pubtabnet-final-eval \
-    --split dev --out eval/.data/runs/tesseract-dev/predictions
-python -m iris_eval.score --predictions eval/.data/runs/tesseract-dev/predictions \
-    --dataset pubtabnet-final-eval --split dev --out eval/.data/runs/tesseract-dev
+python eval/run_reader.py --reader tesseract --dataset pubtabnet-final-eval --split dev --out eval/.data/runs/tesseract-dev/predictions
+python eval/score.py --predictions eval/.data/runs/tesseract-dev/predictions --dataset pubtabnet-final-eval --split dev --out eval/.data/runs/tesseract-dev
 ```
 
-`score` writes `results.json` (schema `iris-results/1`) and `summary.md`. Add `--private` to
-`run_reader` and `score` to include the private slot.
+On Windows write `py` for `python` and `\` for `/`; nothing else changes. The scripts in `eval/`
+set their own module path, so no `PYTHONPATH` is needed (`python -m iris_eval.<module>` still
+works for developers who set it).
+
+`score` writes `results.json` (schema `iris-results/1`) and `summary.md`. Add
+`--private-dir <folder>` to `run_reader.py` and `score.py` to include your own photos (it implies
+`--private`; `--private` alone uses `OCR_PRIVATE_DATA`).
 
 ## `fetch_pack.py`: sample-only download
 
@@ -202,11 +212,23 @@ prints counts, never document content, and results never contain text.
 
 ## Your own photos: `OCR_PRIVATE_DATA` (O7)
 
-One private folder on your PC that you keep adding to, outside the repository. Photos can sit
-directly in it, or in category folders, or both:
+One private folder on your PC that you keep adding to, outside the repository. Every command
+that uses it takes `--private-dir <folder>`, so nothing needs to be set first. From the
+repository folder, in Command Prompt or PowerShell (replace `D:\IRIS-private` with your folder;
+put it in quotes if its name has a space):
 
 ```
-%OCR_PRIVATE_DATA%\
+py eval\private.py status --private-dir D:\IRIS-private
+py eval\private.py mark-seen --private-dir D:\IRIS-private
+py eval\run_reader.py --reader tesseract --private-dir D:\IRIS-private --split dev --out eval\.data\runs\tesseract-dev\predictions
+py eval\score.py --predictions eval\.data\runs\tesseract-dev\predictions --private-dir D:\IRIS-private --split dev --out eval\.data\runs\tesseract-dev
+py eval\export_dev.py --accept-eval-only --include-private --private-dir D:\IRIS-private
+```
+
+Photos can sit directly in it, or in category folders, or both:
+
+```
+D:\IRIS-private\
   IMG_0412.jpg                        a photo directly in the folder (category: see below)
   IMG_0412.jpg.gt.json                optional ground truth (or IMG_0412.gt.json)
   phone-photos-hard\IMG_0533.jpg      a photo in a category folder
@@ -219,10 +241,11 @@ directly in it, or in category folders, or both:
 - Category folders: `receipts`, `invoices`, `forms`, `letters-and-reports`, `tables`,
   `book-or-scanned-pages`, `screenshots`, `phone-photos-hard`. Other folders are skipped.
 - A photo directly in the folder takes its category from `--private-category <category>` (on
-  `status`, `mark-seen`, `run_reader`, `score` and `export_dev.py`), else from
-  `iris-private.json` in the folder, else `receipts`.
-- Set the folder once: `setx OCR_PRIVATE_DATA "D:\IRIS-private"` (Windows; open a new Command
-  Prompt afterwards) or `export OCR_PRIVATE_DATA=...`.
+  `private.py status`, `private.py mark-seen`, `run_reader.py`, `score.py` and `export_dev.py`),
+  else from `iris-private.json` in the folder, else `receipts`.
+- `--private-dir` is optional where the `OCR_PRIVATE_DATA` variable is already set (it is used
+  when `--private-dir` is not given). Without either, the private commands stop and say so; a
+  `--private-dir` folder that does not exist is an error, never created.
 - **Split rule `iris-private/1`**: the first time the harness sees a photo it assigns it and
   writes the assignment to `.iris-split.json` inside that folder (never in the repository). Photos
   on the *seen list* go to dev; every other photo goes to dev when
@@ -233,7 +256,7 @@ directly in it, or in category folders, or both:
   line: the photo's file name, `<category>/<file name>`, or its sha256; `#` starts a comment. Given
   with `--seen-list`, else `OCR_PRIVATE_SEEN`, else `.iris-seen.txt` in the private folder.
 - **Mark every current photo as seen** (all become development only, O7):
-  `py -m iris_eval.private mark-seen` (with `PYTHONPATH=research\eval`). It adds the sha256 of
+  `py eval\private.py mark-seen --private-dir D:\IRIS-private`. It adds the sha256 of
   every photo now in the folder to the seen list (`.iris-seen.txt` unless you name another) and
   moves any held-out photo to dev. Photos you add later are assigned by the rule again.
 - **Location data.** Every photo the harness hands on (to a reader in `run_reader`, to `score`,
@@ -243,7 +266,7 @@ directly in it, or in category folders, or both:
   own quantisation tables; other formats become PNG. Your original photos are never modified. A
   photo the harness cannot open (e.g. HEIC) is left out with a message, never copied as it is.
 - Check counts (no file names are printed):
-  `py -m iris_eval.private status`. It also prints `photos_with_gps`: how many of your originals
+  `py eval\private.py status --private-dir D:\IRIS-private`. It also prints `photos_with_gps`: how many of your originals
   still carry GPS data.
 - Photos without ground truth are assigned but not scored until a `.gt.json` exists.
 
@@ -252,7 +275,7 @@ directly in it, or in category folders, or both:
 Either `iris-gt/1` (below; `id`, `dataset`, `category`, `split` and `image` can be left out) or a
 **SplitLah owner reference** (`*.reference.private.json`, format
 `splitlah-independent-reference-draft-1`), detected automatically by its `schema_version` (or
-converted explicitly with `py -m iris_eval.private convert-splitlah ref.json --out
+converted explicitly with `py eval\private.py convert-splitlah ref.json --out
 IMG_0412.jpg.gt.json`).
 
 The SplitLah format is the one in SplitLah's `tools/receipt-regression/reference-format`
@@ -315,9 +338,9 @@ From the repository root (the mypy config adds `research/eval` to mypy's search 
 
 ```bash
 cd research/eval && python -m pytest -q && cd ../..
-ruff check --config research/eval/pyproject.toml research/eval eval/download.py eval/fetch_pack.py eval/export_dev.py
+ruff check --config research/eval/pyproject.toml research/eval eval/*.py
 mypy --config-file research/eval/pyproject.toml -p iris_eval
-mypy --config-file research/eval/pyproject.toml eval/fetch_pack.py eval/export_dev.py eval/download.py
+mypy --config-file research/eval/pyproject.toml eval/*.py
 ```
 
 ## Metrics

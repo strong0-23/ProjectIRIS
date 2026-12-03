@@ -1,7 +1,7 @@
 """Apply the split rule to a downloaded dataset and convert its chosen pages to ``iris-gt/1``.
 
-    python -m iris_eval.prepare pubtabnet-final-eval            # checks the frozen split
-    python -m iris_eval.prepare pubtabnet-final-eval --write-splits   # first time only
+    py eval/prepare.py pubtabnet-final-eval                 # checks the frozen split
+    py eval/prepare.py pubtabnet-final-eval --write-splits  # first time only
 
 Prints counts only.
 """

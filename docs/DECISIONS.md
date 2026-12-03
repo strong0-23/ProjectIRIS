@@ -293,3 +293,39 @@ Python port of its validator `reference-contract.mjs` (same paths and codes), an
 built from a description and never matched a real file; that format is no longer accepted.
 **Why.** The owner's references use the real format. `unknownReferenceCredit: false`: a field that
 is not known neither earns nor loses points, so it is left out of the ground truth.
+
+## WO-005 decisions (coding agent, 3 Dec 2026; for orchestrator review)
+
+### E17: TabRecSet pages come from the real archive layout
+**Rule.** The TabRecSet planner pairs `TSR_TCR_annotation/english/<name>.json` with
+`image/english_all-line/<name>.jpg` (same stem; the two folders must be the file's own parents,
+compared without regard to case, so the wrapping folder 'TabRecSet (CurveTabSet)' of E13 or any
+further one does not matter). `image/english_no-line/`, `image/english_three-line/`,
+`TD annotation/` and everything Chinese are ignored. Unpaired files on either side are counted in
+the log and left out; no pair at all stops the run with the layout. The WO-004 guesses (an
+`English` folder anywhere, images beside their annotation) are no longer accepted. TabRecSet had
+no frozen split, so none changes; no other dataset's split or lock is touched.
+**Why.** The owner's `--diagnose tabrecset` showed the layout (5,316 annotations and 5,316
+all-line images with the same names); the old planner looked for a folder named exactly
+`english`, which the image folders (`english_all-line`) never are, so it found 0 images. The
+all-line set is complete and the other two are generated copies with the same names, so using
+only all-line keeps copies of one table out of both splits (E6, E9).
+
+### E18: Every documented harness command is an `eval\*.py` script; `--private-dir`
+**Rule.**
+- `eval/private.py`, `eval/prepare.py`, `eval/run_reader.py` and `eval/score.py` are thin
+  wrappers (like `fetch_pack.py` and `export_dev.py`) that put `research/eval` on the module path
+  and call the module's `main`. They run from any folder in Command Prompt, PowerShell or a Unix
+  shell with no `PYTHONPATH`. eval/README.md documents only these scripts; `python -m
+  iris_eval.<module>` still works for developers who set the path.
+- The private folder is given with `--private-dir <folder>` on `private.py status` and
+  `mark-seen`, `run_reader.py`, `score.py` (where it implies `--private`) and `export_dev.py`
+  (used only with `--include-private`, because the export leaves the PC); `OCR_PRIVATE_DATA` is
+  the fallback. `convert-splitlah` does not use the folder and has no such option.
+- A command asked to use private photos with no folder given or set, or with a `--private-dir`
+  that does not exist, stops with a message (exit 2 for `private.py`, 1 for the others) instead of
+  carrying on without the photos (E3). The folder is never created. Messages do not print the
+  folder path.
+**Why.** `py -m iris_eval.private ...` failed on the owner's PC (`No module named 'iris_eval'`)
+because the module path was not set in his terminal; the owner should not need a `set`,
+`setx` or `$env:` step for any documented command.

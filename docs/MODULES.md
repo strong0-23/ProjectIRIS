@@ -101,13 +101,13 @@ eval/manifests/*.json --fetch_pack.py (pack planner + split rule; locks in eval/
 | `pack/zipread` | archive reader (WO-004, E13): EOCD/ZIP64, offsets over 4 GB with or without ZIP64, local header check, stored/deflate/Deflate64/bzip2/LZMA/xz/zstd, ZipCrypto/WinZip AES, CRC and size checks | `ZipArchive(fp, size?, prefetch?)`: `infolist()`, `getinfo(name)`, `locate(entry)`, `extract_to(entry, dst, pwd?)`, `describe()` |
 | `pack/inflate64`, `pack/aes` | pure-Python Deflate64 inflater and WinZip AES decryptor (E14) | `inflate(data, deflate64=True, limit=None)`; `WinZipAesDecryptor` |
 | `pack/diagnose` | `fetch_pack.py --diagnose`: host range answer, directory facts, layout, planner result; no content, writes nothing | `diagnose(manifest, data_root=, lock_dir=, ...) -> problems` |
-| `private` | `OCR_PRIVATE_DATA` slot (O7): `<category>/<photo>` and photos directly in the folder (`--private-category` / `iris-private.json` / `receipts`), rule `iris-private/1`, frozen `.iris-split.json`, seen list, `mark-seen`, clean copies, GPS count | `load_private(split, root?, seen?, category?) -> [IndexEntry]` (`image` = clean copy), `sync_assignments(root, seen, category=)`, `mark_seen(root, seen_file?, category?)`, `status(...)`, `splitlah_to_gt(ref)` |
+| `private` | private slot (O7), folder from `--private-dir` else `OCR_PRIVATE_DATA`: `<category>/<photo>` and photos directly in the folder (`--private-category` / `iris-private.json` / `receipts`), rule `iris-private/1`, frozen `.iris-split.json`, seen list, `mark-seen`, clean copies, GPS count | `private_root(private_dir?) -> Path | None`, `require_private_root(private_dir?) -> Path`, `load_private(split, root?, seen?, category?) -> [IndexEntry]` (`image` = clean copy), `sync_assignments(root, seen, category=)`, `mark_seen(root, seen_file?, category?)`, `status(...)`, `splitlah_to_gt(ref)` |
 | `imageclean` | rule `iris-clean/1`: orientation applied, all metadata removed; originals untouched (E15) | `clean_copy(src, dest_dir, key) -> Path`, `has_gps(path)` |
 | `splitlah` | SplitLah references `splitlah-independent-reference-draft-1`: port of SplitLah's validator, conversion of known fields (E16) | `validate_reference(ref) -> [(path, code)]`, `reference_to_gt(ref) -> dict` |
 | `export` | dev-split export and import | `plan_export(datasets, ...) -> Plan`, `write_export(plan, out)`, `import_export(zip, data_root)` |
 | `datasets/*` | native GT -> `iris-gt/1`, one converter per dataset; packed datasets list pages from `pack.json` (`_pack.PackConverter`) | `list_pages(raw)`, `convert(raw, id)`, optional `page_groups(raw)` |
 | `readers/*` | candidate readers | `describe() -> dict`, `read(image) -> Document` |
-| `score`, `run_reader`, `prepare` | command-line entry points | see eval/README.md |
+| `score`, `run_reader`, `prepare`, `private` | command-line entry points, run through the `eval/*.py` wrappers (own module path, no `PYTHONPATH`) | see eval/README.md; `collect_entries(datasets, private, split, private_category?, private_dir?)` |
 
 Results never contain document text, only IDs and numbers. Held-out pages need an explicit
 `--heldout-scoring-run` flag. Pages of evaluation-only datasets are aggregated under
@@ -125,3 +125,10 @@ Contract changes in WO-004: `Context.zip()` returns a `zipread.ZipArchive` (was 
 as `image` and also reads photos directly in the folder; private `.gt.json` accepts SplitLah's real
 reference format instead of `splitlah-ref/1`. New private files: `.iris-clean/`, `.iris-seen.txt`,
 `iris-private.json` (all inside `OCR_PRIVATE_DATA`).
+
+Contract changes in WO-005 (all additive): the TabRecSet planner reads the real layout (E17:
+`TSR_TCR_annotation/english/<name>.json` + `image/english_all-line/<name>.jpg`) and no longer the
+WO-004 guesses; `private_root(private_dir=None)` takes the `--private-dir` folder (must exist) and
+`require_private_root()` makes a missing folder an error; `collect_entries(..., private_dir=None)`
+and `plan_export(..., private_dir=None)` pass the folder to `load_private(root=)`; new wrappers
+`eval/private.py`, `eval/prepare.py`, `eval/run_reader.py`, `eval/score.py` (E18).

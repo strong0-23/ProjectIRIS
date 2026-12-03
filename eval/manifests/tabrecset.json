@@ -46,7 +46,8 @@
   "phone-photos-hard: not assigned from TabRecSet, because the annotations carry no capture-condition label; all pages count as tables.",
   "The figshare file list could not be read from the sandbox (shell and web fetch both refused). fetch_pack resolves it from the figshare API and stops with the file list if the name pattern does not match exactly one archive.",
   "Generated border-incomplete copies share file names with their originals, so only originals are used (no copy of a held-out table can be in dev).",
-  "WO-004: the archive wraps everything in one top-level folder ('TabRecSet (CurveTabSet)'); planners now see names without a single wrapping folder. The planner also accepts images stored next to their TSR annotation; if the layout is still not found it prints the folders it found and stops."
+  "WO-004: the archive wraps everything in one top-level folder ('TabRecSet (CurveTabSet)'); planners now see names without a single wrapping folder. The planner also accepts images stored next to their TSR annotation; if the layout is still not found it prints the folders it found and stops.",
+  "WO-005: the real layout, from the owner's --diagnose (inside 'TabRecSet (CurveTabSet)'): TSR_TCR_annotation/{chinese,english}/<name>.json, TD annotation/, image/{chinese,english}_{all-line,no-line,three-line}/<name>.jpg. The planner pairs TSR_TCR_annotation/english/<name>.json with image/english_all-line/<name>.jpg (5,316 each); the no-line and three-line copies, TD annotation and everything Chinese are ignored. This replaces the WO-004 guesses (English folders, images beside their annotation)."
  ],
  "pack": {
   "planner": "tabrecset",
@@ -59,7 +60,7 @@
     "whole_max_bytes": null
    }
   ],
-  "page_addressing": "page ID = image file stem of an English original (not a generated three-line/no-line copy); annotation = TSR_TCR_annotation JSON with the same stem (labelme shapes, label '<row>-<col>-<rowspan>-<colspan>-<text>', group_id = table)",
+  "page_addressing": "page ID = file stem shared by TSR_TCR_annotation/english/<name>.json (annotation: labelme shapes, label '<row>-<col>-<rowspan>-<colspan>-<text>', group_id = table) and image/english_all-line/<name>.jpg (image); the generated english_no-line / english_three-line copies are never used",
   "estimate": {
    "bytes": 60000000,
    "how": "range reads: central directory (~15 MB, estimated) + 75 images and annotations; file name and size resolved from the figshare API on first run (figshare could not be read from the sandbox)"

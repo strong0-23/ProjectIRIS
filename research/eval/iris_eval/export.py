@@ -72,7 +72,8 @@ def _item(ds: str, e: IndexEntry, gt: dict[str, Any]) -> Item:
 
 
 def plan_export(datasets: list[str], *, include_private: bool = False, accept_eval_only: bool = False,
-                splits_dir: Path = SPLITS_DIR, private_category: str | None = None) -> Plan:
+                splits_dir: Path = SPLITS_DIR, private_category: str | None = None,
+                private_dir: Path | None = None) -> Plan:
     items: list[Item] = []
     info: dict[str, Any] = {"schema": EXPORT_SCHEMA, "created": _dt.date.today().isoformat(), "split": "dev",
                             "datasets": {},
@@ -101,7 +102,7 @@ def plan_export(datasets: list[str], *, include_private: bool = False, accept_ev
             n += 1
         info["datasets"][ds] = {"use": m["use"], "dev_pages": n}
     if include_private:
-        priv = load_private("dev", category=private_category)  # clean copies: no EXIF or GPS
+        priv = load_private("dev", root=private_dir, category=private_category)  # clean copies: no EXIF or GPS
         for e in priv:
             if e.split != "dev":
                 raise ExportError("private page outside dev; export stopped")

@@ -8,8 +8,11 @@
 By default every fetched dataset is prepared first (``iris_eval.prepare``: converts the split's
 pages to ground truth and checks the frozen split), then its dev pages are exported. The size is
 printed before anything is written. Private photos (O7) are added only with
-``--include-private``, and only those assigned to dev, as clean copies (EXIF, GPS and other
-metadata removed; the originals are not touched).
+``--include-private`` (folder: ``--private-dir <folder>``, else ``OCR_PRIVATE_DATA``), and only
+those assigned to dev, as clean copies (EXIF, GPS and other metadata removed; the originals are
+not touched).
+
+    py eval/export_dev.py --accept-eval-only --include-private --private-dir D:/IRIS-private
 
 Needs the harness requirements (``pip install -r research/eval/requirements.txt``).
 """
@@ -30,7 +33,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dataset", action="append", default=[], help="dataset id (repeatable); default: all fetched")
     ap.add_argument("--accept-eval-only", action="store_true", help="include datasets approved for evaluation only")
-    ap.add_argument("--include-private", action="store_true", help="include your own dev photos (OCR_PRIVATE_DATA)")
+    ap.add_argument("--include-private", action="store_true", help="include your own dev photos")
+    ap.add_argument("--private-dir", type=Path,
+                    help="your private photo folder (default: the OCR_PRIVATE_DATA variable, if set); "
+                         "used only with --include-private")
     ap.add_argument("--private-category", default=None,
                     help="category of private photos kept directly in the folder (default: iris-private.json "
                          "or receipts)")
@@ -51,8 +57,15 @@ def main(argv: list[str] | None = None) -> int:
     from iris_eval.index import prepare
     from iris_eval.manifests import EVAL_ONLY_USES, list_manifests
     from iris_eval.paths import data_dir
-    from iris_eval.private import PrivateDataError
+    from iris_eval.private import PrivateDataError, require_private_root
 
+    try:
+        private_dir = require_private_root(a.private_dir) if a.include_private else None
+    except PrivateDataError as exc:
+        print(f"export: {exc}", file=sys.stderr)
+        return 1
+    if a.private_dir is not None and not a.include_private:
+        print("note: --private-dir without --include-private: your photos are not exported", file=sys.stderr)
     root = data_dir()
     if a.import_zip:
         try:
@@ -82,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         ready.append(ds)
     try:
         plan = plan_export(ready, include_private=a.include_private, accept_eval_only=a.accept_eval_only,
-                           splits_dir=splits_dir, private_category=a.private_category)
+                           splits_dir=splits_dir, private_category=a.private_category, private_dir=private_dir)
     except (ExportError, PrivateDataError, OSError, ValueError, KeyError) as exc:
         print(f"export: {exc}", file=sys.stderr)
         return 1

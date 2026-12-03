@@ -451,29 +451,89 @@ def test_pubtabnet_pack(server: FakeServer, tmp_path: Path) -> None:
     assert PubTabNetFinalEval().convert(raw, pid)["tables"][0]["cells"][0]["text"] == "a"
 
 
-def test_tabrecset_planner_uses_english_originals_only(server: FakeServer, tmp_path: Path) -> None:
-    members = {}
-    for i in range(10):
-        members[f"TabRecSet/image/English/all-line/e{i}.jpg"] = fake_bytes(f"e{i}", 300)
-        members[f"TabRecSet/image/English/three-line/e{i}.jpg"] = fake_bytes(f"t{i}", 300)
-        members[f"TabRecSet/image/Chinese/all-line/c{i}.jpg"] = fake_bytes(f"c{i}", 300)
-        members[f"TabRecSet/TSR_TCR_annotation/English/e{i}.json"] = json.dumps({"shapes": [
-            {"label": "1-1-1-2-Head-er", "group_id": 0}, {"label": "2-1-1-1-x", "group_id": 0}]}).encode()
+TABRECSET_WRAP = "TabRecSet (CurveTabSet)"
+
+
+def tabrecset_archive(n: int = 10, wrap: str | None = TABRECSET_WRAP) -> dict[str, bytes]:
+    """The real TabRecSet layout (owner's --diagnose, WO-005), synthetic content: English annotations
+    in ``TSR_TCR_annotation/english``, the complete English image set in ``image/english_all-line``,
+    generated ``no-line`` / ``three-line`` copies with the same names, Chinese tables and
+    ``TD annotation`` that must all be ignored. ``e{n}`` has an image but no annotation and ``e{n+1}``
+    an annotation but no image."""
+    ann = json.dumps({"shapes": [{"label": "1-1-1-2-Head-er", "group_id": 0},
+                                 {"label": "2-1-1-1-x", "group_id": 0}]}).encode()
+    out: dict[str, bytes] = {}
+    for i in range(n):
+        out[f"TSR_TCR_annotation/english/e{i}.json"] = ann
+        out[f"TD annotation/english/e{i}.json"] = b'{"shapes": []}'
+        out[f"image/english_all-line/e{i}.jpg"] = fake_bytes(f"e{i}", 300)
+        out[f"image/english_no-line/e{i}.jpg"] = fake_bytes(f"n{i}", 300)
+        out[f"image/english_three-line/e{i}.jpg"] = fake_bytes(f"t{i}", 300)
+        out[f"TSR_TCR_annotation/chinese/c{i}.json"] = ann
+        out[f"TD annotation/chinese/c{i}.json"] = b'{"shapes": []}'
+        for kind in ("all-line", "no-line", "three-line"):
+            out[f"image/chinese_{kind}/c{i}.jpg"] = fake_bytes(f"c{kind}{i}", 300)
+    out[f"image/english_all-line/e{n}.jpg"] = fake_bytes("orphan image", 300)
+    out[f"image/english_no-line/e{n + 1}.jpg"] = fake_bytes("orphan copy", 300)
+    out[f"TSR_TCR_annotation/english/e{n + 1}.json"] = ann
+    return {f"{wrap}/{k}" if wrap else k: v for k, v in out.items()}
+
+
+def serve_tabrecset(server: FakeServer, members: dict[str, bytes]) -> str:
     zdata = make_zip(members)
     api = {"files": [{"id": 7, "name": "TabRecSet (CurveTabSet).zip", "size": len(zdata),
                       "download_url": server.add("/files/7", zdata)},
                      {"id": 8, "name": "TableMe.zip", "size": 1, "download_url": "x"}]}
     server.add("/api/articles/20647788", json.dumps(api).encode())
-    m = with_sources("tabrecset", {"archive": {"api": server.url("/api")}}, sample_per_category=5)
-    r = run(m, tmp_path)
+    return server.url("/api")
+
+
+def test_tabrecset_pairs_english_annotations_with_all_line_images(server: FakeServer, tmp_path: Path) -> None:
+    m = with_sources("tabrecset", {"archive": {"api": serve_tabrecset(server, tabrecset_archive(10))}},
+                     sample_per_category=5)
+    logged: list[str] = []
+    r = fetch_dataset(m, data_root=tmp_path / "data", lock_dir=tmp_path / "locks", splits_dir=tmp_path / "splits",
+                      log=logged.append)
     assert r.counts == {"tables": {"available": 10, "dev": 3, "heldout": 2}}
+    assert any("11 English TSR/TCR annotations, 11 images in image/english_all-line, 10 pairs" in s for s in logged)
+    raw = tmp_path / "data/raw/tabrecset"
+    pack = json.loads((raw / "pack.json").read_text())
+    assert sorted(p["id"] for p in pack["population"]) == [f"e{i}" for i in range(10)]
+    assert len(pack["files"]) == 5
+    for pid, f in pack["files"].items():
+        # stored under the full member name, wrapping folder included (E13)
+        assert f["image"] == f"archive/{TABRECSET_WRAP}/image/english_all-line/{pid}.jpg"
+        assert f["annotation"] == f"archive/{TABRECSET_WRAP}/TSR_TCR_annotation/english/{pid}.json"
+        assert (raw / f["image"]).read_bytes() == fake_bytes(pid, 300)  # the all-line image, not a copy
     from iris_eval.datasets.tabrecset import TabRecSet
 
-    raw = tmp_path / "data/raw/tabrecset"
-    pid = next(iter(json.loads((raw / "pack.json").read_text())["files"]))
+    pid = next(iter(pack["files"]))
     gt = TabRecSet().convert(raw, pid)
     assert gt["text"] is None
     assert gt["tables"][0]["cells"][0] == {"row": 0, "col": 0, "rowSpan": 1, "colSpan": 2, "text": "Head-er"}
+
+
+def test_tabrecset_folder_names_ignore_case_and_wrapping(server: FakeServer, tmp_path: Path) -> None:
+    def ids(members: dict[str, bytes], tmp: Path) -> list[str]:
+        m = with_sources("tabrecset", {"archive": {"api": serve_tabrecset(server, members)}}, sample_per_category=4)
+        run(m, tmp)
+        return sorted(p["id"] for p in json.loads((tmp / "data/raw/tabrecset/pack.json").read_text())["population"])
+
+    upper = {k.replace("english", "English").replace("image/", "Image/"): v for k, v in tabrecset_archive(6).items()}
+    got = [ids(tabrecset_archive(6), tmp_path / "a"), ids(tabrecset_archive(6, wrap=None), tmp_path / "b"),
+           ids(upper, tmp_path / "c")]
+    assert got[0] == got[1] == got[2] == [f"e{i}" for i in range(6)]
+
+
+def test_tabrecset_without_all_line_images_stops_with_the_layout(server: FakeServer, tmp_path: Path) -> None:
+    members = {k: v for k, v in tabrecset_archive(5).items() if "english_all-line" not in k}
+    m = with_sources("tabrecset", {"archive": {"api": serve_tabrecset(server, members)}})
+    logged: list[str] = []
+    with pytest.raises(FetchError, match=r"image/english_all-line/<name>\.jpg"):
+        fetch_dataset(m, data_root=tmp_path / "data", lock_dir=tmp_path / "locks", splits_dir=tmp_path / "splits",
+                      log=logged.append)
+    assert any("image/english_no-line/: .jpg 6" in s for s in logged)
+    assert not (tmp_path / "splits/tabrecset.json").exists()
 
 
 def test_layout_mismatch_stops_with_counts_not_guesses(server: FakeServer, tmp_path: Path) -> None:

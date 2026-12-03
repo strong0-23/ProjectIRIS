@@ -1,14 +1,19 @@
 """The private slot: the owner's own photos, outside the repository (docs/DECISIONS.md O7).
 
-``OCR_PRIVATE_DATA`` points at one folder the owner keeps adding to::
+``OCR_PRIVATE_DATA`` points at one folder the owner keeps adding to. Two layouts, mixable::
 
     $OCR_PRIVATE_DATA/
-      <category>/<photo>.<png|jpg|jpeg|tif|tiff|webp|heic>
-      <category>/<photo stem>.gt.json       optional ground truth (or <photo file name>.gt.json)
-      .iris-split.json                      frozen split assignment, written by the harness
+      <category>/<photo>.<png|jpg|jpeg|tif|tiff|webp|heic>   category folders
+      <photo>.<ext>                                          photos directly in the folder ("flat")
+      <photo stem>.gt.json | <photo file name>.gt.json       optional ground truth, next to its photo
+      iris-private.json                                      optional: {"category": "<category>"}
+      .iris-split.json                                       frozen split assignment (harness)
+      .iris-seen.txt                                         seen list written by ``mark-seen``
+      .iris-clean/                                           clean copies of photos (harness)
 
 ``<category>`` is one of the IRIS categories (``gt.CATEGORIES``); other folders are reported and
-skipped.
+skipped. A photo directly in the folder takes its category from ``--private-category``, else from
+``iris-private.json``, else ``receipts``.
 
 **Split rule ``iris-private/1``.** The first time the harness sees a photo it assigns it to dev
 or held-out and freezes that in ``.iris-split.json`` (inside the private folder, never in the
@@ -22,15 +27,22 @@ The rule uses the photo's bytes only through a hash, so it cannot be steered by 
 photo, and it does not depend on the order photos arrive. A photo moved or renamed keeps its
 assignment (matched by hash). A frozen assignment never changes, with one exception: a held-out
 photo that later turns up on the seen list moves to dev (reason ``seen-after-assignment``),
-because a seen photo can no longer measure unseen performance.
+because a seen photo can no longer measure unseen performance. ``mark-seen`` adds every photo
+currently in the folder to the seen list, so all of them become development only.
 
-**Seen list.** A text file, path given at run time (``--seen-list`` or ``OCR_PRIVATE_SEEN``),
-never committed: one entry per line, either the photo's sha256 or its file name / relative path
-(``<category>/<file>``); ``#`` starts a comment.
+**Seen list.** A text file (``--seen-list``, else ``OCR_PRIVATE_SEEN``, else ``.iris-seen.txt``
+in the private folder when it exists), never committed: one entry per line, either the photo's
+sha256 or its file name / relative path (``<category>/<file>``); ``#`` starts a comment.
+
+**Location data.** Every photo the harness hands on (to readers in a run, to scoring, into the dev
+export) is a clean copy in ``.iris-clean/`` (``imageclean``: orientation applied, EXIF, GPS and
+all other metadata removed); the original is never modified. ``status`` counts the originals
+that still carry GPS data (count only).
 
 **Ground truth.** ``.gt.json`` holds ``iris-gt/1`` (``id``, ``dataset``, ``category``, ``split``
 and ``image`` may be left out: they come from the path and the assignment), or a SplitLah owner
-reference (see ``splitlah_to_gt`` and eval/README.md), converted to key-value ground truth.
+reference (``splitlah-independent-reference-draft-1``, see ``splitlah``), converted to key-value
+ground truth.
 
 Results carry only the page ID and numbers, never text. Nothing from these photos is committed.
 """
@@ -48,8 +60,12 @@ from pathlib import Path
 from typing import Any
 
 from .gt import CATEGORIES, GT_SCHEMA, SPLITS, parse_gt
+from .imageclean import CleanError, clean_copy, has_gps
 from .index import IndexEntry
 from .paths import PRIVATE_ENV, safe_key
+from .splitlah import ReferenceError_, is_reference, money, reference_to_gt
+
+__all__ = ["money", "splitlah_to_gt"]
 
 IMAGE_SUFFIXES = (".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".heic")
 ASSIGN_FILE = ".iris-split.json"
@@ -57,7 +73,10 @@ ASSIGN_SCHEMA = "iris-private-split/1"
 PRIVATE_RULE = "iris-private/1"
 DEV_FRACTION = 0.6
 SEEN_ENV = "OCR_PRIVATE_SEEN"
-SPLITLAH_SCHEMA = "splitlah-ref/1"
+SEEN_FILE = ".iris-seen.txt"
+CLEAN_DIR = ".iris-clean"
+FLAT_CONFIG = "iris-private.json"
+DEFAULT_FLAT_CATEGORY = "receipts"
 
 
 class PrivateDataError(RuntimeError):
@@ -85,7 +104,7 @@ def rule_split(photo_sha256: str, dev_fraction: float = DEV_FRACTION) -> str:
 
 @dataclass(frozen=True)
 class Photo:
-    rel: str  # "<category>/<file name>", always with "/"
+    rel: str  # "<category>/<file name>" or "<file name>" for a photo directly in the folder; "/" always
     path: Path
     category: str
 
@@ -104,10 +123,21 @@ class SeenList:
         return cls(set(), set())
 
 
-def load_seen(path: Path | None) -> SeenList:
-    if path is None:
-        env = os.environ.get(SEEN_ENV)
-        path = Path(env) if env else None
+def seen_path(path: Path | None = None, root: Path | None = None) -> Path | None:
+    """The seen list to use: ``path``, else ``OCR_PRIVATE_SEEN``, else ``<root>/.iris-seen.txt``
+    when it exists."""
+    if path is not None:
+        return path
+    env = os.environ.get(SEEN_ENV)
+    if env:
+        return Path(env)
+    if root is not None and (root / SEEN_FILE).is_file():
+        return root / SEEN_FILE
+    return None
+
+
+def load_seen(path: Path | None, root: Path | None = None) -> SeenList:
+    path = seen_path(path, root)
     if path is None:
         return SeenList.empty()
     if not path.is_file():
@@ -125,21 +155,47 @@ def load_seen(path: Path | None) -> SeenList:
     return seen
 
 
-def scan(root: Path) -> tuple[list[Photo], list[str]]:
-    """Photos under ``root/<category>/``, and the names of folders that are not categories."""
+def flat_category(root: Path, override: str | None = None) -> str:
+    """Category of photos directly in the folder: ``override``, ``iris-private.json``, ``receipts``."""
+    cat = override
+    if cat is None:
+        cfg = root / FLAT_CONFIG
+        if cfg.is_file():
+            with cfg.open(encoding="utf-8-sig") as f:
+                d = json.load(f)
+            cat = d.get("category") if isinstance(d, dict) else None
+            if cat is None:
+                raise PrivateDataError(f"{FLAT_CONFIG} must be an object with a \"category\"")
+    cat = cat or DEFAULT_FLAT_CATEGORY
+    if cat not in CATEGORIES:
+        raise PrivateDataError(f"unknown private category {cat!r}; use one of {', '.join(CATEGORIES)}")
+    return cat
+
+
+def _is_photo(f: Path) -> bool:
+    return f.is_file() and f.suffix.lower() in IMAGE_SUFFIXES and not f.name.startswith(".")
+
+
+def scan(root: Path, category: str | None = None) -> tuple[list[Photo], list[str]]:
+    """Photos under ``root/<category>/`` and directly in ``root`` (category from ``flat_category``),
+    and the names of folders that are not categories."""
     if (root / "dev").is_dir() or (root / "heldout").is_dir():
         raise PrivateDataError(
-            f"{root} uses the old dev/ and heldout/ layout (WO-001). Move each photo to {root}/<category>/; "
-            "the split is now assigned by rule and frozen (O7)."
+            f"{root} uses the old dev/ and heldout/ layout (WO-001). Move each photo to {root}/<category>/ "
+            "or into the folder itself; the split is now assigned by rule and frozen (O7)."
         )
     photos: list[Photo] = []
     skipped: list[str] = []
+    flat = [f for f in sorted(root.iterdir()) if _is_photo(f)]
+    if flat:
+        cat = flat_category(root, category)
+        photos += [Photo(f.name, f, cat) for f in flat]
     for d in sorted(p for p in root.iterdir() if p.is_dir() and not p.name.startswith(".")):
         if d.name not in CATEGORIES:
             skipped.append(d.name)
             continue
         for f in sorted(d.iterdir()):
-            if f.is_file() and f.suffix.lower() in IMAGE_SUFFIXES and not f.name.startswith("."):
+            if _is_photo(f):
                 photos.append(Photo(f"{d.name}/{f.name}", f, d.name))
     return photos, skipped
 
@@ -155,10 +211,11 @@ def _read_assignments(root: Path) -> dict[str, Any]:
     return d
 
 
-def sync_assignments(root: Path, seen: SeenList | None = None, today: str | None = None) -> dict[str, Any]:
+def sync_assignments(root: Path, seen: SeenList | None = None, today: str | None = None,
+                     category: str | None = None) -> dict[str, Any]:
     """Assign every photo not seen before, apply the seen list, and write the frozen file.
 
-    Returns the assignment record: ``photos[<category>/<file>] = {sha256, split, reason, first_seen}``.
+    Returns the assignment record: ``photos[<rel>] = {sha256, split, reason, first_seen}``.
     """
     seen = seen or SeenList.empty()
     today = today or _dt.date.today().isoformat()
@@ -167,7 +224,7 @@ def sync_assignments(root: Path, seen: SeenList | None = None, today: str | None
     known: dict[str, dict[str, Any]] = rec["photos"]
     by_hash = {v["sha256"]: v for v in known.values()}
     changed = False
-    photos, _ = scan(root)
+    photos, _ = scan(root, category)
     for ph in photos:
         entry = known.get(ph.rel)
         sha = _sha256(ph.path)
@@ -185,7 +242,7 @@ def sync_assignments(root: Path, seen: SeenList | None = None, today: str | None
         elif entry["sha256"] != sha and not entry.get("content_changed"):
             entry["content_changed"] = today  # edited in place: the frozen split stays
             changed = True
-        if entry["split"] == "heldout" and (ph.rel, entry["sha256"]) in seen:
+        if entry["split"] == "heldout" and ((ph.rel, entry["sha256"]) in seen or (ph.rel, sha) in seen):
             entry.update(split="dev", reason="seen-after-assignment", moved=today)
             changed = True
     if changed or not (root / ASSIGN_FILE).is_file():
@@ -205,135 +262,107 @@ def _gt_file(ph: Photo) -> Path | None:
     return None
 
 
-def load_private(split: str, root: Path | None = None, seen: SeenList | None = None) -> list[IndexEntry]:
-    """Index the private photos of one split that have ground truth (assigning new photos first)."""
+def clean_photo(ph: Photo, root: Path) -> Path:
+    """The photo's clean copy (``imageclean``), made once per content in ``<root>/.iris-clean/``."""
+    return clean_copy(ph.path, root / CLEAN_DIR, _sha256(ph.path))
+
+
+def load_private(split: str, root: Path | None = None, seen: SeenList | None = None,
+                 category: str | None = None) -> list[IndexEntry]:
+    """Index the private photos of one split that have ground truth (assigning new photos first).
+
+    ``image`` of each entry is the photo's clean copy (metadata removed), never the original.
+    """
     if split not in SPLITS:
         raise ValueError(split)
     root = root or private_root()
     if root is None or not root.is_dir():
         return []
-    rec = sync_assignments(root, seen if seen is not None else load_seen(None))
+    rec = sync_assignments(root, seen if seen is not None else load_seen(None, root), category=category)
     out: list[IndexEntry] = []
-    for ph in scan(root)[0]:
+    not_cleaned = 0
+    for ph in scan(root, category)[0]:
         a = rec["photos"].get(ph.rel)
         gt = _gt_file(ph)
         if a is None or a["split"] != split or gt is None:
             continue
+        try:
+            image = clean_photo(ph, root)
+        except CleanError:
+            not_cleaned += 1
+            continue
         stem = ph.path.stem
         out.append(IndexEntry(id=f"private/{ph.category}/{stem}", key=safe_key(f"{ph.category}__{stem}"),
                               dataset="private", category=ph.category, split=split, gt_path=gt,
-                              image=str(ph.path), private=True))
+                              image=str(image), private=True))
+    if not_cleaned:
+        print(f"private: {not_cleaned} photo(s) left out: their metadata could not be removed "
+              "(format not readable; convert them to JPEG or PNG)", file=sys.stderr)
     ids = [e.id for e in out]
     if len(set(ids)) != len(ids):
         raise PrivateDataError("two private photos in one category share a file stem; rename one")
     return out
 
 
-def status(root: Path, seen: SeenList | None = None) -> dict[str, Any]:
-    """Counts per category and split (no file names), for the owner's console."""
-    rec = sync_assignments(root, seen)
-    photos, skipped = scan(root)
+def status(root: Path, seen: SeenList | None = None, category: str | None = None) -> dict[str, Any]:
+    """Counts per category and split, and of originals still carrying GPS (no file names)."""
+    rec = sync_assignments(root, seen, category=category)
+    photos, skipped = scan(root, category)
     counts: dict[str, dict[str, int]] = {}
+    gps = unreadable = 0
     for ph in photos:
         a = rec["photos"][ph.rel]
         c = counts.setdefault(ph.category, {"dev": 0, "heldout": 0, "with_gt": 0, "seen": 0})
         c[a["split"]] += 1
         c["with_gt"] += _gt_file(ph) is not None
         c["seen"] += a["reason"].startswith("seen")
-    return {"categories": counts, "skipped_folders": len(skipped), "rule": PRIVATE_RULE}
+        g = has_gps(ph.path)
+        gps += g is True
+        unreadable += g is None
+    return {"categories": counts, "skipped_folders": len(skipped), "rule": PRIVATE_RULE,
+            "photos_with_gps": gps, "photos_not_checked_for_gps": unreadable,
+            "flat_photos": sum(1 for ph in photos if "/" not in ph.rel)}
+
+
+def mark_seen(root: Path, seen_file: Path | None = None, category: str | None = None,
+              today: str | None = None) -> dict[str, Any]:
+    """Add every photo now in the folder to the seen list (by sha256), so all are dev only (O7)."""
+    path = seen_path(seen_file, root) or root / SEEN_FILE
+    seen = load_seen(path) if path.is_file() else SeenList.empty()
+    photos, _ = scan(root, category)
+    new = []
+    for ph in photos:
+        sha = _sha256(ph.path)
+        if (ph.rel, sha) not in seen and sha not in new:
+            new.append(sha)
+    if new:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(f"# private mark-seen {today or _dt.date.today().isoformat()}: {len(new)} photos\n")
+            f.writelines(f"{h}\n" for h in new)
+    before = _read_assignments(root)["photos"]
+    held_before = {k for k, v in before.items() if v.get("split") == "heldout"}
+    rec = sync_assignments(root, load_seen(path), today=today, category=category)
+    held_after = {k for k, v in rec["photos"].items() if v["split"] == "heldout" and k in {p.rel for p in photos}}
+    return {"photos": len(photos), "added_to_seen_list": len(new),
+            "moved_heldout_to_dev": len(held_before - held_after), "heldout_left": len(held_after)}
 
 
 # ------------------------------------------------------------------ ground truth
 
 
-def _cents(v: Any) -> int | None:
-    if v is None or isinstance(v, bool):
-        return None
-    if isinstance(v, int):
-        return v
-    if isinstance(v, float) and v.is_integer():
-        return int(v)
-    s = str(v).strip()
-    if s.lstrip("-").isdigit():
-        return int(s)
-    raise PrivateDataError(f"amount {v!r} is not an integer number of cents")
-
-
-def money(cents: int) -> str:
-    """Integer cents as the canonical printed amount: ``1070 -> "10.70"``, ``-100 -> "-1.00"``."""
-    sign = "-" if cents < 0 else ""
-    return f"{sign}{abs(cents) // 100}.{abs(cents) % 100:02d}"
-
-
-def _first(d: dict[str, Any], *keys: str) -> Any:
-    for k in keys:
-        if d.get(k) is not None:
-            return d[k]
-    return None
-
-
-CHARGE_FIELDS = {"service": "service_charge", "service_charge": "service_charge", "svc": "service_charge",
-                 "gst": "gst", "tax": "tax", "vat": "tax", "discount": "discount", "rounding": "rounding",
-                 "subtotal": "subtotal"}
-
-
-def is_splitlah(d: dict[str, Any]) -> bool:
-    return d.get("schema") == SPLITLAH_SCHEMA or (
-        d.get("schema") is None and "items" in d and not any(k in d for k in ("text", "tables", "pairs")))
-
-
 def splitlah_to_gt(ref: dict[str, Any]) -> dict[str, Any]:
-    """Convert a SplitLah owner reference to ``iris-gt/1`` key-value ground truth (no text).
-
-    Every field except ``items`` is optional. Amounts are integer cents; they become canonical
-    two-decimal strings (``money``). Pairs: ``merchant``; per item ``item_name``, ``item_quantity``
-    (only when given) and ``item_amount`` (key = item name); one pair per non-zero charge
-    (``service_charge``, ``gst``, ``tax``, ``discount``, ``rounding``, ``subtotal``); ``total``.
-    """
-    pairs: list[dict[str, Any]] = []
-    merchant = _first(ref, "merchant", "store", "shop")
-    if isinstance(merchant, dict):
-        merchant = _first(merchant, "name", "merchant")
-    if merchant:
-        pairs.append({"key": None, "field": "merchant", "value": " ".join(str(merchant).split())})
-    for it in ref.get("items") or []:
-        if not isinstance(it, dict):
-            raise PrivateDataError("each item must be an object")
-        name = _first(it, "name", "description", "item")
-        name = " ".join(str(name).split()) if name else None
-        if name:
-            pairs.append({"key": None, "field": "item_name", "value": name})
-        qty = _first(it, "quantity", "qty")
-        if qty is not None:
-            pairs.append({"key": name, "field": "item_quantity", "value": str(qty)})
-        amount = _cents(_first(it, "amount", "amount_cents", "total_cents", "line_total"))
-        if amount is not None:
-            pairs.append({"key": name, "field": "item_amount", "value": money(amount)})
-    charges = ref.get("charges") or {}
-    items: list[tuple[str, Any]] = []
-    if isinstance(charges, dict):
-        items = list(charges.items())
-    elif isinstance(charges, list):
-        items = [(str(_first(c, "type", "kind", "name") or ""), _first(c, "amount", "amount_cents")) for c in charges
-                 if isinstance(c, dict)]
-    for kind, amount in items:
-        field = CHARGE_FIELDS.get(str(kind).strip().lower().replace(" ", "_"))
-        cents = _cents(amount)
-        if field and cents:
-            pairs.append({"key": None, "field": field, "value": money(cents)})
-    total = _cents(_first(ref, "total", "printed_total", "total_cents", "printedTotal"))
-    if total is not None:
-        pairs.append({"key": None, "field": "total", "value": money(total)})
-    if not pairs:
-        raise PrivateDataError("SplitLah reference has no items, charges or total")
-    return {"schema": GT_SCHEMA, "conditions": list(ref.get("conditions") or []), "text": None, "tables": None,
-            "pairs": pairs, "source_attributes": {"format": SPLITLAH_SCHEMA, "currency": ref.get("currency")}}
+    """A SplitLah owner reference as ``iris-gt/1`` key-value ground truth (``splitlah.reference_to_gt``)."""
+    try:
+        return reference_to_gt(ref)
+    except ReferenceError_ as exc:
+        raise PrivateDataError(str(exc)) from exc
 
 
 def read_private_gt(entry: IndexEntry) -> dict[str, object]:
     with entry.gt_path.open(encoding="utf-8") as f:
         d = json.load(f)
-    if is_splitlah(d):
+    if is_reference(d):
         d = splitlah_to_gt(d)
     d.setdefault("schema", GT_SCHEMA)
     d["id"] = entry.id
@@ -346,21 +375,30 @@ def read_private_gt(entry: IndexEntry) -> dict[str, object]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Private slot: split status and SplitLah conversion (counts only).")
+    ap = argparse.ArgumentParser(description="Private slot: split status, seen list and SplitLah conversion "
+                                             "(counts only).")
     sub = ap.add_subparsers(dest="cmd", required=True)
     st = sub.add_parser("status", help="assign new photos and print counts per category and split")
-    st.add_argument("--seen-list", type=Path)
+    ms = sub.add_parser("mark-seen", help="add every photo now in the folder to the seen list (all become dev)")
+    for p in (st, ms):
+        p.add_argument("--seen-list", type=Path)
+        p.add_argument("--private-category", choices=CATEGORIES,
+                       help=f"category of photos directly in the folder (default: {FLAT_CONFIG} or receipts)")
     cv = sub.add_parser("convert-splitlah", help="convert a SplitLah reference JSON to iris-gt/1")
     cv.add_argument("ref", type=Path)
     cv.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     try:
-        if a.cmd == "status":
+        if a.cmd in ("status", "mark-seen"):
             root = private_root()
             if root is None:
                 print(f"{PRIVATE_ENV} is not set", file=sys.stderr)
                 return 2
-            print(json.dumps(status(root, load_seen(a.seen_list)), indent=1))
+            if a.cmd == "status":
+                out = status(root, load_seen(a.seen_list, root), a.private_category)
+            else:
+                out = mark_seen(root, a.seen_list, a.private_category)
+            print(json.dumps(out, indent=1))
             return 0
         with a.ref.open(encoding="utf-8") as f:
             gt = splitlah_to_gt(json.load(f))

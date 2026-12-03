@@ -215,3 +215,81 @@ practical. The alternative is dropping CORD (the only O4-clear receipts set).
 **Settled** (orchestrator, WO-003 review, 23 Nov 2026): pyarrow 26.0.1 approved. It is
 research-only, imported only by the CORD converter, Apache-2.0, and not a runtime, framework or
 model under the WORKFLOW gate. E8-E11 and the private slot layout change accepted.
+
+## WO-004 decisions (coding agent, 3 Dec 2026; E13-E16 accepted by the orchestrator (3 Dec 2026))
+
+### E13: The data packs read archives with their own reader
+**Rule.** `fetch_pack` reads zip archives with `iris_eval/pack/zipread.py` (standard library only)
+instead of `zipfile`:
+- ZIP64 end-of-central-directory record (found where the locator says, or just before it) and
+  ZIP64 extra fields for sizes and local-header offsets above 4 GB, read as the specification
+  orders them;
+- archives over 4 GB without ZIP64 (offsets stored modulo 2^32): each member's real offset is the
+  candidate `stored + k * 2^32` whose local header carries the member's name, directory order first;
+- before any member data is read, its local file header is read with its own name and extra
+  lengths, and its name must equal the directory's; an offset that fails is never read as data;
+- names decoded exactly as `zipfile` does on Python 3.12+ (so existing locks still match);
+- every range answer must be `206` with a `Content-Range` naming exactly the bytes asked for and
+  the same total; anything else stops the read without using the body (a host that ignores ranges
+  falls back to a whole download only within the caps of E8);
+- when every member sits under one top-level folder, planners see names without it; stored paths
+  and lock keys keep the full member name (no change for datasets already fetched).
+`--diagnose <dataset>` prints directory facts and the folder layout, never content, and writes
+nothing.
+**Why.** The owner's first run (WO-004): SmartDoc's 26.6 GB archive failed with "Truncated file
+header", which `zipfile` produces when such offsets are shifted past the end of the file; TabRecSet
+wraps everything in one folder. One `--diagnose` run should be enough to fix the next layout problem.
+
+### E14: Deflate64 and WinZip AES decoded by small in-repo decoders, not a library
+**Rule.** `pack/inflate64.py` (Deflate and Deflate64, zip method 9) and `pack/aes.py` (AES forward
+cipher, WinZip AE-1/AE-2: PBKDF2-HMAC-SHA1, CTR, HMAC-SHA1 check) are pure Python, Apache-2.0,
+standard library only. zstd (method 93) uses the standard library on Python 3.14; on 3.11-3.13 the
+run says to use 3.14. PPMd and other methods stop with their number and name.
+**Why.** BLN600's failing member uses a method `zipfile` cannot read; the archive is
+password-protected, so WinZip AES (method 99) is as likely as Deflate64 (method 9); `--diagnose`
+names the method on the owner's next run. The task asked for the smallest O4-clear library, but E8
+requires `fetch_pack` to run on the standard library only, and the candidates are:
+
+| package (PyPI, checked 3 Dec 2026) | licence | for | why not |
+|---|---|---|---|
+| inflate64 1.0.4 | LGPL-2.1-or-later | Deflate64 | not O4-clear |
+| zipfile-deflate64 0.2.0 | Apache-2.0 | Deflate64 | C extension, last release Jan 2022, wheels only up to CPython 3.10: needs a compiler on Python 3.14 |
+| stream-inflate 0.0.43 | MIT | Deflate64 | O4-clear, wheels to 3.14; adds a compiled dependency to a stdlib-only tool |
+| pyzipper 0.4.0 + pycryptodomex 3.24.2 | MIT; BSD / public domain | WinZip AES | ~5 MB compiled dependency |
+| cryptography 51.0.0 | Apache-2.0 OR BSD-3-Clause | AES only (WinZip framing still ours) | ~5.7 MB, cffi |
+
+The in-repo decoders add no dependency and no licence. They are checked against the FIPS-197
+vectors, against zlib (Deflate), and in the sandbox only against inflate64 (Deflate64, including
+length code 285 and distance codes 30/31) and pyzipper (AES archives; one pyzipper-made synthetic
+archive is a test fixture). Both are slow next to C (Deflate64 about 6-10 MB/s, AES about 1 MB/s),
+which is enough for 75 page images. The O4-clear library alternatives would be stream-inflate
+(MIT) and pyzipper (MIT), as optional imports.
+**Settled:** accepted by the orchestrator (3 Dec 2026), WO-004 review: in-repo decoders; they
+only unpack public dataset archives and are tested against reference implementations. E13, E15 and E16 accepted by the orchestrator (3 Dec 2026).
+SplitLah `development_validation_extension` totals are deliberately not converted for now.
+
+### E15: Private photos: flat folders, clean copies, mark-seen
+**Rule.** (Applies O7.)
+- Photos may sit directly in `OCR_PRIVATE_DATA`; their category comes from `--private-category`,
+  else `iris-private.json` (`{"category": ...}`) in the folder, else `receipts`. Category folders
+  still work. The assignment key of a photo directly in the folder is its file name.
+- Rule `iris-clean/1` (`iris_eval/imageclean.py`): every private photo the harness hands on
+  (readers in `run_reader`, `score`, the dev export) is a clean copy in
+  `OCR_PRIVATE_DATA/.iris-clean/<sha256>.<jpg|png>`: orientation applied first, then EXIF (GPS
+  included), XMP, ICC, comments and trailing data removed. Upright JPEGs are cleaned losslessly
+  (pixels compared); rotated JPEGs are re-encoded with their own quantisation tables; other formats
+  become PNG; a photo that cannot be opened (HEIC) is left out, never copied as it is. Originals
+  are never modified. `private status` counts originals that still carry GPS.
+- `private mark-seen` writes the sha256 of every photo now in the folder to the seen list
+  (`--seen-list`, `OCR_PRIVATE_SEEN`, or `.iris-seen.txt` in the folder, which is also read by
+  default), so every current photo is development only (held-out -> dev, the change E10 allows).
+**Why.** The owner's folder is flat, and its photos still carry GPS data.
+
+### E16: SplitLah references in their real format
+**Rule.** Private ground truth accepts SplitLah's real reference format
+(`splitlah-independent-reference-draft-1`, from SplitLah's `reference-format` folder), checked by a
+Python port of its validator `reference-contract.mjs` (same paths and codes), and converted from
+`known` fields only (mapping in eval/README.md). This replaces E10's `splitlah-ref/1`, which was
+built from a description and never matched a real file; that format is no longer accepted.
+**Why.** The owner's references use the real format. `unknownReferenceCredit: false`: a field that
+is not known neither earns nor loses points, so it is left out of the ground truth.

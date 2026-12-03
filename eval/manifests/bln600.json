@@ -62,6 +62,6 @@
  "notes": [
   "Unmodified redistribution only (ND): converted ground truth stays on the owner's machine and in the dev export only.",
   "The publishers protect the archive with a password given on the dataset page, so that users read the licence first. It is not stored in this repository: whoever runs fetch_pack reads the licence on the dataset page and supplies the password at run time (--archive-password bln600=<password> or the IRIS_BLN600_PASSWORD environment variable). Without it, BLN600 is skipped.",
-  "Python can open ZipCrypto but not AES archives: the run stops and says so if the archive uses AES."
+  "WO-004: the owner's first run stopped with 'compression method not supported' on an Images/*.tif member. The harness's own reader now decodes ZipCrypto and WinZip AES (method 99) and Deflate64 (method 9), besides the standard library's methods; --diagnose bln600 prints the method actually used."
  ]
 }

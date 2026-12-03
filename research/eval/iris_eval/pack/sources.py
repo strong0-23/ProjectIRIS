@@ -3,40 +3,73 @@
 Source kinds (``kind`` in the manifest):
 
 - ``file``: one file downloaded whole (``url``, ``dest``; optional pinned ``sha256``/``md5``/``bytes``).
-- ``zip``: an archive. ``access: "range"`` (default) reads the central directory and the chosen
+- ``zip``: an archive, read with ``zipread`` (ZIP64, archives over 4 GB without ZIP64, Deflate64,
+  WinZip AES; see there). ``access: "range"`` (default) reads the central directory and the chosen
   members with HTTP range requests; ``access: "whole"`` downloads the archive once (small archives,
   or hosts without range support) and reads members locally. A range source may fall back to a
   whole download when the server ignores ``Range``, but only up to ``whole_max_bytes`` (and the
   run's ``--max-whole-gb``); otherwise the run stops and says why. An archive whose publisher
   protects it with a password (``password_required``) is opened with a password the person
   running the fetch supplies at run time (``--archive-password`` or the source's ``password_env``
-  variable); passwords are never stored in the repository (ZipCrypto only).
+  variable); passwords are never stored in the repository (ZipCrypto and WinZip AES).
 - ``url-files``: individual files under ``base_url`` (one request per page file).
 - ``figshare-zip``: a ``zip`` whose URL is resolved from the figshare API (``article``, a
   ``file_regex`` that must match exactly one file); the resolved file id, size and md5 are
   recorded in the lock.
 
 Members are written to ``raw/<dataset>/<source name>/<member path>`` (see ``safepath``).
+
+**One wrapping folder.** When every member of an archive sits under one top-level folder (e.g.
+``TabRecSet (CurveTabSet)/...``), planners see the names with that folder removed (``names``,
+``infolist``); ``member_ref`` maps a name back to the full member name, so storage paths and lock
+entries are those of the full name, as before.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import re
-import shutil
 import urllib.parse
-import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Any
+from pathlib import Path, PurePosixPath
+from typing import IO, Any
 
 from .lock import Lock, sha256_file
 from .remote import FetchError, RangeNotSupported, RemoteFile, download, get_json
 from .safepath import as_path, safe_relpath, storage_rel
+from .zipread import UnsupportedMethod, WrongPassword, ZipArchive, ZipEntry, ZipError
 
 FIGSHARE_API = "https://api.figshare.com/v2"
 KINDS = ("file", "zip", "url-files", "figshare-zip")
+ARCHIVE_KINDS = ("zip", "figshare-zip")
+
+
+class DryRun(FetchError):
+    """Raised under ``--diagnose`` when a planner would need to fetch a file."""
+
+
+def is_junk(name: str) -> bool:
+    p = PurePosixPath(name)
+    return "__MACOSX" in p.parts or p.name.startswith("._") or p.name == ".DS_Store"
+
+
+def wrapping_folder(names: list[str]) -> str | None:
+    """The single top-level folder every (non-junk) member sits under, if there is one."""
+    tops: set[str] = set()
+    deeper = False
+    for n in names:
+        if is_junk(n):
+            continue
+        head, sep, rest = n.partition("/")
+        if not sep:
+            return None  # a file at the top level
+        tops.add(head)
+        deeper = deeper or bool(rest)
+        if len(tops) > 1:
+            return None
+    return next(iter(tops)) if len(tops) == 1 and deeper else None
 
 
 @dataclass(frozen=True)
@@ -53,7 +86,8 @@ class Context:
     """What a planner may use: archive directories, small index files, and the fetch itself."""
 
     def __init__(self, manifest: dict[str, Any], raw: Path, lock: Lock, max_whole_bytes: int,
-                 log: Callable[[str], None] = print, passwords: dict[str, str] | None = None) -> None:
+                 log: Callable[[str], None] = print, passwords: dict[str, str] | None = None,
+                 dry_run: bool = False) -> None:
         self.manifest = manifest
         self.dataset = manifest["id"]
         self.pack: dict[str, Any] = manifest["pack"]
@@ -62,9 +96,14 @@ class Context:
         self.max_whole_bytes = max_whole_bytes
         self.log = log
         self.passwords = passwords or {}  # source name -> archive password, given at run time
+        self.dry_run = dry_run  # --diagnose: list and plan, never fetch a file
         self._sources = {s["name"]: s for s in self.pack["sources"]}
-        self._zips: dict[str, zipfile.ZipFile] = {}
+        self._zips: dict[str, ZipArchive] = {}
         self._remotes: dict[str, RemoteFile] = {}
+        self._handles: list[IO[bytes]] = []
+        self.prefix: dict[str, str] = {}  # source -> wrapping folder removed from names
+        self._full: dict[str, dict[str, str]] = {}  # source -> name seen by planners -> member name
+        self.figshare_files: dict[str, list[dict[str, Any]]] = {}
         self.whole_bytes = 0
         self.member_bytes = 0
         self.fetched_files = 0
@@ -82,8 +121,9 @@ class Context:
         return src
 
     def close(self) -> None:
-        for z in self._zips.values():
-            z.close()
+        for h in self._handles:
+            h.close()
+        self._handles.clear()
         self._zips.clear()
 
     # whole files
@@ -96,6 +136,8 @@ class Context:
             self.lock.record(dest_rel, path.stat().st_size, sha256_file(path))
             self.reused_files += 1
             return path
+        if self.dry_run:
+            raise DryRun(f"{self.dataset}: {dest_rel} would be downloaded (never in --diagnose)")
         self.log(f"{self.dataset}: downloading {dest_rel} from {urllib.parse.urlparse(url).netloc}")
         got = download(url, path, progress=self.log)
         self.whole_bytes += got["bytes"]
@@ -115,45 +157,65 @@ class Context:
         return self._whole(name, s["url"], s["dest"], s)
 
     # archives
-    def zip(self, name: str) -> zipfile.ZipFile:
+    def _open_local(self, name: str, path: Path) -> ZipArchive:
+        f = path.open("rb")
+        self._handles.append(f)
+        try:
+            return ZipArchive(f)
+        except ZipError as exc:
+            raise FetchError(f"{self.dataset}: {name}: {exc}. Run --diagnose {self.dataset} and report its "
+                             "output to the orchestrator.") from exc
+
+    def remote(self, name: str) -> RemoteFile | None:
+        return self._remotes.get(name)
+
+    def archive_url(self, name: str) -> str:
+        s = self.source(name)
+        if s["kind"] not in ARCHIVE_KINDS:
+            raise FetchError(f"{self.dataset}: source {name!r} is not an archive")
+        url: str | None = self._resolve_figshare(name, s) if s["kind"] == "figshare-zip" else s.get("url")
+        if not url:
+            raise FetchError(f"{self.dataset}: source {name!r} has no URL")
+        return url
+
+    def zip(self, name: str) -> ZipArchive:
         if name in self._zips:
             return self._zips[name]
         s = self.source(name)
-        if s["kind"] not in ("zip", "figshare-zip"):
-            raise FetchError(f"{self.dataset}: source {name!r} is not an archive")
-        url = s.get("url")
-        if s["kind"] == "figshare-zip":
-            url = self._resolve_figshare(name, s)
-        assert url
+        url = self.archive_url(name)
         dest = s.get("dest") or f"{name}.zip"
         if s.get("access", "range") == "whole":
-            z = zipfile.ZipFile(self._whole(name, url, dest, s))
+            z = self._open_local(name, self._whole(name, url, dest, s))
         else:
             try:
                 rf = RemoteFile(url)
             except RangeNotSupported as exc:
                 cap = min(int(s.get("whole_max_bytes") or 0), self.max_whole_bytes)
                 if exc.total is not None and exc.total <= cap:
-                    self.log(f"{self.dataset}: {name}: server ignores range requests; downloading the whole "
-                             f"archive ({exc.total / 1e6:.0f} MB) instead")
-                    z = zipfile.ZipFile(self._whole(name, url, dest, s))
+                    self.log(f"{self.dataset}: {name}: server ignores range requests ({exc.why}); downloading "
+                             f"the whole archive ({exc.total / 1e6:.0f} MB) instead")
+                    z = self._open_local(name, self._whole(name, url, dest, s))
                     self._zips[name] = z
                     return z
                 size = f"{exc.total / 1e9:.1f} GB" if exc.total else "unknown size"
                 raise FetchError(
-                    f"{self.dataset}: {name}: the server does not support range requests and the whole archive "
-                    f"({size}) is over the limit for a whole download "
-                    f"({cap / 1e9:.1f} GB); not downloading. Report this to the orchestrator."
+                    f"{self.dataset}: {name}: the server does not support range requests ({exc.why}) and the whole "
+                    f"archive ({size}) is over the limit for a whole download ({cap / 1e9:.1f} GB); not "
+                    "downloading. Report this to the orchestrator."
                 ) from exc
             if s.get("bytes") is not None and rf.size != int(s["bytes"]):
                 raise FetchError(f"{self.dataset}: {name}: remote archive is {rf.size} bytes, "
                                  f"manifest pins {s['bytes']}")
             self.lock.check_source(name, {"url": url, "bytes": rf.size, "etag": rf.etag,
                                           "last_modified": rf.last_modified, "access": "range"})
-            # The end-of-archive records (including zip64) sit in the last 64 KiB.
-            rf.prefetch(rf.size - (1 << 16) - 22, (1 << 16) + 22)
             self._remotes[name] = rf
-            z = zipfile.ZipFile(rf)
+            # The end-of-archive records (including ZIP64) sit in the last 64 KiB.
+            rf.prefetch(rf.size - (1 << 16) - 22, (1 << 16) + 22)
+            try:
+                z = ZipArchive(rf, rf.size, prefetch=rf.prefetch)
+            except ZipError as exc:
+                raise FetchError(f"{self.dataset}: {name}: {exc}. Run --diagnose {self.dataset} and report its "
+                                 "output to the orchestrator.") from exc
         self._zips[name] = z
         return z
 
@@ -161,6 +223,7 @@ class Context:
         api = s.get("api") or FIGSHARE_API
         item = get_json(f"{api}/articles/{s['article']}")
         files = item.get("files") or []
+        self.figshare_files[name] = files
         pat = re.compile(s["file_regex"])
         hits = [f for f in files if pat.search(str(f.get("name", "")))]
         if len(hits) != 1:
@@ -176,20 +239,41 @@ class Context:
         url: str = f["download_url"]
         return url
 
-    def infolist(self, name: str) -> list[zipfile.ZipInfo]:
-        return [i for i in self.zip(name).infolist() if not i.is_dir()]
+    def _members(self, name: str) -> dict[str, str]:
+        """Names as planners see them (wrapping folder removed) -> full member names (files only)."""
+        if name not in self._full:
+            all_names = [e.filename for e in self.zip(name).infolist()]
+            top = wrapping_folder(all_names)
+            cut = 0
+            if top is not None:
+                self.prefix[name] = top
+                cut = len(top) + 1
+                self.log(f"{self.dataset}: {name}: every member is under one folder; planning without it")
+            self._full[name] = {n[cut:]: n for n in all_names
+                                if not n.endswith("/") and (top is None or n.startswith(top + "/"))}
+        return self._full[name]
+
+    def infolist(self, name: str) -> list[ZipEntry]:
+        """Files (no folders), named as planners see them (see ``names``)."""
+        seen_as = {full: short for short, full in self._members(name).items()}
+        return [dataclasses.replace(e, filename=seen_as[e.filename]) for e in self.zip(name).infolist()
+                if e.filename in seen_as]
 
     def names(self, name: str) -> list[str]:
-        return [i.filename for i in self.infolist(name)]
+        return list(self._members(name))
+
+    def full_name(self, source: str, member: str) -> str:
+        if self.source(source)["kind"] in ARCHIVE_KINDS:
+            return self._members(source).get(member, member)
+        return member
 
     def _extract(self, name: str, member: str, path: Path) -> None:
         s = self.source(name)
         z = self.zip(name)
-        info = z.getinfo(member)
-        rf = self._remotes.get(name)
-        if rf is not None:
-            rf.prefetch(info.header_offset, 30 + len(info.filename.encode("utf-8")) + len(info.extra) + 1024
-                        + info.compress_size)
+        try:
+            info = z.getinfo(member)
+        except KeyError as exc:
+            raise FetchError(f"{self.dataset}: {member}: not in the archive") from exc
         pw = self.passwords.get(name)
         pwd = pw.encode("utf-8") if pw else None
         if s.get("password_required") and pwd is None:
@@ -197,15 +281,27 @@ class Context:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + ".part")
         try:
-            with z.open(info, pwd=pwd) as src, tmp.open("wb") as dst:
-                shutil.copyfileobj(src, dst, 1 << 20)
-        except NotImplementedError as exc:
+            with tmp.open("wb") as dst:
+                z.extract_to(info, dst, pwd)
+        except UnsupportedMethod as exc:
             tmp.unlink(missing_ok=True)
-            raise FetchError(f"{self.dataset}: {member}: archive uses a method the standard library cannot read "
-                             f"({exc}); report this to the orchestrator") from exc
-        except (RuntimeError, zipfile.BadZipFile) as exc:
+            raise FetchError(f"{self.dataset}: {exc}. Run --diagnose {self.dataset} and report its output to "
+                             "the orchestrator.") from exc
+        except WrongPassword as exc:
             tmp.unlink(missing_ok=True)
-            raise FetchError(f"{self.dataset}: {member}: could not read member ({exc})") from exc
+            raise FetchError(f"{self.dataset}: {member}: could not read member ({exc}); check the archive "
+                             "password") from exc
+        except RangeNotSupported as exc:
+            tmp.unlink(missing_ok=True)
+            raise FetchError(f"{self.dataset}: {member}: the host stopped answering range requests correctly "
+                             f"({exc.why}); nothing from that answer was used. Run --diagnose {self.dataset}.") from exc
+        except ZipError as exc:
+            tmp.unlink(missing_ok=True)
+            raise FetchError(f"{self.dataset}: {member}: could not read member ({exc}). Run --diagnose "
+                             f"{self.dataset} and report its output to the orchestrator.") from exc
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
         tmp.replace(path)
         self.member_bytes += info.compress_size
 
@@ -215,6 +311,8 @@ class Context:
         if self.lock.matches(ref.rel, path):
             self.reused_files += 1
             return path
+        if self.dry_run:
+            raise DryRun(f"{self.dataset}: {ref.rel} would be fetched (never in --diagnose)")
         s = self.source(ref.source)
         if ref.member is None:
             if s["kind"] != "file":
@@ -231,7 +329,9 @@ class Context:
         return path
 
     def member_ref(self, source: str, member: str, role: str) -> FileRef:
-        return FileRef(source, member, storage_rel(source, member), role)
+        """A file of ``source``; ``member`` as planners see it (or the full member name)."""
+        full = self.full_name(source, member)
+        return FileRef(source, full, storage_rel(source, full), role)
 
     def read_member(self, source: str, member: str) -> Path:
         """Fetch an index file kept with the data (e.g. COCO test.json) and return its local path."""

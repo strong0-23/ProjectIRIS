@@ -1,17 +1,22 @@
 """HTTP access for data packs: whole downloads with retries, and range reads.
 
-``RemoteFile`` is a read-only, seekable file over HTTP range requests. ``zipfile.ZipFile`` can
-open it like a local file: it reads the archive's central directory (the list of members) from
-the end of the file, then each member's bytes from its offset, so one page of a 28 GB archive
-costs the directory plus that page. Each member's CRC-32 is checked by ``zipfile`` as it is read.
+``RemoteFile`` is a read-only, seekable file over HTTP range requests. ``zipread.ZipArchive``
+reads it like a local file: the archive's central directory (the list of members) from the end of
+the file, then each member's local header and bytes, so one page of a 28 GB archive costs the
+directory plus that page. Each member's CRC-32 is checked as it is decoded.
 
-A server that ignores ``Range`` (answers ``200`` with the whole file) raises
-``RangeNotSupported``; the caller then decides whether downloading the whole file is acceptable.
+Every range response must be ``206 Partial Content`` with a ``Content-Range`` naming exactly the
+bytes asked for and the same total size as the first answer. Anything else (a host that ignores
+``Range`` and answers ``200`` with the whole file, a different range, a changed size) raises
+``RangeNotSupported`` and the body is never read as if it were the range. The caller then decides
+whether downloading the whole file is acceptable. ``probe`` records what the host answered for
+``--diagnose``.
 """
 
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
 import json
 import re
@@ -37,9 +42,28 @@ class FetchError(RuntimeError):
 
 
 class RangeNotSupported(FetchError):
-    def __init__(self, url: str, total: int | None) -> None:
-        super().__init__(f"server does not support range requests: {url}")
+    def __init__(self, url: str, total: int | None, why: str = "") -> None:
+        super().__init__(f"server does not support range requests: {url}" + (f" ({why})" if why else ""))
         self.total = total
+        self.why = why
+
+
+def check_range(status: int, content_range: str | None, start: int, end: int, total: int | None) -> int:
+    """The total size, when ``status``/``Content-Range`` answer exactly bytes ``start..end``
+    (inclusive; ``end`` may be cut to the last byte); raise ``RangeNotSupported`` otherwise."""
+    if status != 206:
+        raise RangeNotSupported("", None, f"answered {status} instead of 206")
+    m = _CONTENT_RANGE.fullmatch((content_range or "").strip())
+    if not m:
+        raise RangeNotSupported("", None, f"206 without a usable Content-Range ({content_range!r})")
+    if m.group(3) == "*":
+        raise RangeNotSupported("", None, "Content-Range without a total size")
+    got_s, got_e, got_t = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if total is not None and got_t != total:
+        raise RangeNotSupported("", None, f"total size changed from {total} to {got_t}")
+    if got_s != start or not (got_e == end or (got_e == got_t - 1 and end > got_e)) or got_e < got_s:
+        raise RangeNotSupported("", None, f"asked for bytes {start}-{end}, got {got_s}-{got_e}")
+    return got_t
 
 
 def host_of(url: str) -> str:
@@ -89,13 +113,32 @@ def download(url: str, dest: Path, progress: Callable[[str], None] | None = None
                     next_report += 0.25
             if total and done != total:
                 raise FetchError(f"truncated download of {url}: {done} of {total} bytes")
-    except (OSError, FetchError) as exc:
+    except (OSError, FetchError, http.client.HTTPException) as exc:
         tmp.unlink(missing_ok=True)
         if isinstance(exc, FetchError):
             raise
         raise FetchError(f"download of {url} failed ({exc})") from exc
     tmp.replace(dest)
     return {"bytes": done, "sha256": sha.hexdigest(), "md5": md5.hexdigest()}
+
+
+def probe(url: str) -> dict[str, Any]:
+    """What the host answers to ``Range: bytes=0-0`` (for ``--diagnose``); the body of a ``200``
+    answer is never read."""
+    out: dict[str, Any] = {"host": host_of(url)}
+    try:
+        with _open(url, {"Range": "bytes=0-0"}) as r:
+            out.update(status=r.status, content_range=r.headers.get("Content-Range"),
+                       accept_ranges=r.headers.get("Accept-Ranges"), content_length=r.headers.get("Content-Length"),
+                       etag=r.headers.get("ETag"), final_host=host_of(r.geturl()))
+            try:
+                out["total"] = check_range(r.status, out["content_range"], 0, 0, None)
+                out.update(honoured=True, why="")
+            except RangeNotSupported as exc:
+                out.update(honoured=False, why=exc.why)
+    except FetchError as exc:
+        out["error"] = str(exc)
+    return out
 
 
 class RemoteFile(io.RawIOBase):
@@ -111,13 +154,17 @@ class RemoteFile(io.RawIOBase):
         self._cache_start = 0
         self._cache = b""
         with _open(url, {"Range": "bytes=0-0"}) as r:
-            if r.status != 206:
+            self.probe = {"status": r.status, "content_range": r.headers.get("Content-Range"),
+                          "accept_ranges": r.headers.get("Accept-Ranges"),
+                          "content_length": r.headers.get("Content-Length"),
+                          "etag": r.headers.get("ETag"), "last_modified": r.headers.get("Last-Modified"),
+                          "final_host": host_of(r.geturl())}
+            try:
+                self.size = check_range(r.status, r.headers.get("Content-Range"), 0, 0, None)
+            except RangeNotSupported as exc:
                 length = r.headers.get("Content-Length")
-                raise RangeNotSupported(url, int(length) if length else None)
-            m = _CONTENT_RANGE.match(r.headers.get("Content-Range", ""))
-            if not m or m.group(3) == "*":
-                raise RangeNotSupported(url, None)
-            self.size = int(m.group(3))
+                total = int(length) if r.status == 200 and length and length.isdigit() else None
+                raise RangeNotSupported(url, total, exc.why) from None  # body is never read
             self.etag = r.headers.get("ETag")
             self.last_modified = r.headers.get("Last-Modified")
             r.read()
@@ -153,16 +200,17 @@ class RemoteFile(io.RawIOBase):
         for attempt in range(1, RETRIES + 1):
             try:
                 with _open(self.url, {"Range": f"bytes={start}-{end - 1}"}) as r:
-                    m = _CONTENT_RANGE.match(r.headers.get("Content-Range", ""))
-                    if r.status != 206 or not m or int(m.group(1)) != start:
-                        raise RangeNotSupported(self.url, None)
+                    try:
+                        check_range(r.status, r.headers.get("Content-Range"), start, end - 1, self.size)
+                    except RangeNotSupported as exc:
+                        raise RangeNotSupported(self.url, None, exc.why) from None  # body never read
                     data = r.read()
                 if len(data) == end - start:
                     self.bytes_fetched += len(data)
                     self.requests += 1
                     return data
                 last = FetchError(f"short range read from {self.url}: {len(data)} of {end - start} bytes")
-            except OSError as exc:
+            except (OSError, http.client.HTTPException) as exc:  # includes a connection cut mid-body
                 last = exc
             if attempt < RETRIES:
                 time.sleep(RETRY_DELAY * attempt)

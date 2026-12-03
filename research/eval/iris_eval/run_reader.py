@@ -20,6 +20,7 @@ import time
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .gt import CATEGORIES
 from .readers import get_reader
 from .score import HELDOUT_FLAG, collect_entries
 
@@ -28,7 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--reader", required=True)
     ap.add_argument("--dataset", action="append", default=[])
-    ap.add_argument("--private", action="store_true")
+    ap.add_argument("--private", action="store_true", help="also read $OCR_PRIVATE_DATA (clean copies only)")
+    ap.add_argument("--private-category", choices=CATEGORIES, default=None,
+                    help="category of private photos kept directly in the folder")
     ap.add_argument("--split", choices=["dev", "heldout"], default="dev")
     ap.add_argument(HELDOUT_FLAG, action="store_true", dest="heldout_ok")
     ap.add_argument("--out", type=Path, required=True)
@@ -37,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.split == "heldout" and not a.heldout_ok:
         print(f"refusing to run on held-out without {HELDOUT_FLAG} (E2)", file=sys.stderr)
         return 2
-    entries = collect_entries(a.dataset, a.private, a.split)
+    entries = collect_entries(a.dataset, a.private, a.split, a.private_category)
     if a.limit is not None:
         entries = entries[: a.limit]
     if not entries:

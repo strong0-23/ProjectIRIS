@@ -23,7 +23,7 @@ from typing import Any
 
 from . import __version__
 from .docmodel import Cost, PredPage, parse_document
-from .gt import PageGT, load_gt, parse_gt
+from .gt import CATEGORIES, PageGT, load_gt, parse_gt
 from .index import IndexEntry, load_index
 from .kv import score_pairs
 from .manifests import EVAL_ONLY_USES, list_manifests
@@ -249,12 +249,13 @@ def _gt_for(entry: IndexEntry) -> PageGT:
     return load_gt(entry.gt_path)
 
 
-def collect_entries(datasets: list[str], private: bool, split: str) -> list[IndexEntry]:
+def collect_entries(datasets: list[str], private: bool, split: str,
+                    private_category: str | None = None) -> list[IndexEntry]:
     entries: list[IndexEntry] = []
     for d in datasets:
         entries += [e for e in load_index(d) if e.split == split]
     if private:
-        entries += load_private(split)
+        entries += load_private(split, category=private_category)
     return entries
 
 
@@ -281,6 +282,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--predictions", type=Path, required=True)
     ap.add_argument("--dataset", action="append", default=[], help="prepared dataset id (repeatable)")
     ap.add_argument("--private", action="store_true", help="also score $OCR_PRIVATE_DATA")
+    ap.add_argument("--private-category", choices=CATEGORIES, default=None,
+                    help="category of private photos kept directly in the folder (default: iris-private.json "
+                         "or receipts)")
     ap.add_argument("--split", choices=["dev", "heldout"], default="dev")
     ap.add_argument(HELDOUT_FLAG, action="store_true", dest="heldout_ok",
                     help="required to score held-out pages (reporting runs only)")
@@ -292,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"refusing to score held-out without {HELDOUT_FLAG} (E2: held-out is for reporting only)",
               file=sys.stderr)
         return 2
-    entries = collect_entries(a.dataset, a.private, a.split)
+    entries = collect_entries(a.dataset, a.private, a.split, a.private_category)
     if not entries:
         print("no pages to score (prepare a dataset or set OCR_PRIVATE_DATA)", file=sys.stderr)
         return 1

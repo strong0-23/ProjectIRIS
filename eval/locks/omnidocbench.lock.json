@@ -1,0 +1,912 @@
+{
+ "schema": "iris-lock/1",
+ "dataset": "omnidocbench",
+ "complete": true,
+ "sources": {},
+ "files": {
+  "OmniDocBench.json": {
+   "bytes": 42208096,
+   "sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496"
+  },
+  "images/PPT_1001115_eng_page_005.png": {
+   "bytes": 159864,
+   "sha256": "efc8a57ad3f1e250cf61b6740fabbe76ccf583f39b4baa97111b2a005e68974b"
+  },
+  "images/PPT_1001115_eng_page_011.png": {
+   "bytes": 167716,
+   "sha256": "6269f3a6041f09e4d69029d21a8e52a45bcab7b1d2762b4f088729fa13fdb867"
+  },
+  "images/PPT_11.2013EvaluatingTraineeteacherproficiency_page_010.png": {
+   "bytes": 157230,
+   "sha256": "eec974d0546dcb2aaeb0d441c0131c68eb01cc0611a2e87febe638dcc2c081e3"
+  },
+  "images/PPT_11.2013EvaluatingTraineeteacherproficiency_page_029.png": {
+   "bytes": 114328,
+   "sha256": "dbeaf73292b948b705881254a85a853c7bf740ac80b849dc97417e9bd85dcff2"
+  },
+  "images/PPT_13 fallacies LALT2012_page_001.png": {
+   "bytes": 746231,
+   "sha256": "8d8818a721a0542c0c851e0a284f2b1c26748ecbed9f9209d031803823b4d4d4"
+  },
+  "images/PPT_13 fallacies LALT2012_page_010.png": {
+   "bytes": 1417362,
+   "sha256": "82fbcd4e5fdfe42ce877c7f1ea6fff9e6e91798e51dcc75475c72717b136559a"
+  },
+  "images/PPT_1637904769_page_002.png": {
+   "bytes": 346545,
+   "sha256": "bb2de44eb7f0280e0131f9067fe260ecbcefd3b2b93454673a73c20fcb5933aa"
+  },
+  "images/PPT_1637904769_page_008.png": {
+   "bytes": 337482,
+   "sha256": "840ab1611a71a2883201c921a272b57149e15a615ade494ff83823586e7881f4"
+  },
+  "images/PPT_1637904769_page_017.png": {
+   "bytes": 670983,
+   "sha256": "c83805d6fb8f99ec57c3c08b4a14d347b7cecd2cc7cf28e45507e3b8ec929a87"
+  },
+  "images/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_012.png": {
+   "bytes": 260249,
+   "sha256": "f7c9c7cba308d517aa921c2ddfe82b0950d66d924694b8f281bf5073728ddd0f"
+  },
+  "images/PPT_8076_MEYER_Chapter_2_-_Language_Change_page_017.png": {
+   "bytes": 251258,
+   "sha256": "f06b48a85d5b943e6bd323f0c3f54c803ba3636ef0b4ff82868160d4f4115a2f"
+  },
+  "images/PPT_B14_Claeys_Consistent Presentation of Images_v2_page_010.png": {
+   "bytes": 180336,
+   "sha256": "d8239ee3708d505b53672af71c64fc5be2de5e014297682deb236a6560f12441"
+  },
+  "images/PPT_B14_Claeys_Consistent Presentation of Images_v2_page_013.png": {
+   "bytes": 417494,
+   "sha256": "ac60ad889038a28314bd9eb8b4f8c90a59c138d19e3846008fa1ae580758cc1b"
+  },
+  "images/PPT_B14_Claeys_Consistent Presentation of Images_v2_page_024.png": {
+   "bytes": 582974,
+   "sha256": "fc04b85b0e0ee1d163d9adb9ad1063adedcd6eaaa7b16feadb291fa134f83a68"
+  },
+  "images/PPT_BaharMartonosi_page_002.png": {
+   "bytes": 137056,
+   "sha256": "93c884ca1b1b3b31b1b7004fa0b918c204165a8a43ab73b302ef2a5c550dd400"
+  },
+  "images/PPT_BaharMartonosi_page_006.png": {
+   "bytes": 227221,
+   "sha256": "5643016f758e7a8d8b81aa29f50b4066c37a58dd8a56bb9818164b60fe5d2dd3"
+  },
+  "images/PPT_CalculusReview_page_002.png": {
+   "bytes": 128459,
+   "sha256": "2c6fad07b405c19a7c2622d041babf18a7e585a00272aa70e9dde73201b87088"
+  },
+  "images/PPT_CalculusReview_page_004.png": {
+   "bytes": 138891,
+   "sha256": "5335a5e80f467c6f250986884453741211a91ee487d419b9049b1c8d0e39d1e2"
+  },
+  "images/PPT_CalculusReview_page_009.png": {
+   "bytes": 331304,
+   "sha256": "271586573b129abdbb6fea1b9266e4a266b90cfaaba1b42e62dff124c1826081"
+  },
+  "images/PPT_CalculusReview_page_014.png": {
+   "bytes": 81470,
+   "sha256": "a4618bdd0c1db9a73ba40c4d5c235f855533d1f664341d7e9f3e3234b6c3d6c9"
+  },
+  "images/PPT_CalculusReview_page_033.png": {
+   "bytes": 87658,
+   "sha256": "244cdc43067438180612694466e158212dee2565457b224ba2a84bd2a6a845da"
+  },
+  "images/PPT_EnglishtoAmericanTransition_page_005.png": {
+   "bytes": 144623,
+   "sha256": "af0f8a14ee618fe3066deb61bf2301aea07b11e37dde59065e4a3097fdd6c008"
+  },
+  "images/PPT_EnglishtoAmericanTransition_page_009.png": {
+   "bytes": 107936,
+   "sha256": "b96dae944c776a720dfb358210354a8e23724381a7f91382f66cdf3815dfae9e"
+  },
+  "images/PPT_Keuk Chan Narith_page_005.png": {
+   "bytes": 489385,
+   "sha256": "b8c2f9f11279a16a9769aa341d88e29b2abea62c2e135d1258db0138fc963ecb"
+  },
+  "images/PPT_Keuk Chan Narith_page_019.png": {
+   "bytes": 586791,
+   "sha256": "acf4898f87424c531f9b4bd35ba7edc1745e9faa8a65f95cce610dd892690d1f"
+  },
+  "images/PPT_LEP power point presentation-English-FINAL-10-31-07_page_008.png": {
+   "bytes": 1265945,
+   "sha256": "4988ac9b139062038f1d06eb88832f0cee7a43da72bcce332b50e8b3b232d1fc"
+  },
+  "images/PPT_LEP power point presentation-English-FINAL-10-31-07_page_011.png": {
+   "bytes": 1324415,
+   "sha256": "3e1d3a32d5d51db558d2cf55778cc52c167f33617e220c81d4dbdcb32468e1b7"
+  },
+  "images/PPT_LEP power point presentation-English-FINAL-10-31-07_page_015.png": {
+   "bytes": 1248936,
+   "sha256": "c644ff7032029a80720a63ac8a2d3e35ac4d785564a2fbc5ecd16bcb09093178"
+  },
+  "images/PPT_MMAT5390Lecture1_page_023.png": {
+   "bytes": 219444,
+   "sha256": "58967ad0390bacd49a539627009d953feb0eee235b5a38a4dc741652692eb05a"
+  },
+  "images/PPT_MMAT5390Lecture1_page_024.png": {
+   "bytes": 158622,
+   "sha256": "34c6c3bf8cb1b92aeeb49dbe978dd90cd3c7b150a3ce7eb6565597bf58d40eef"
+  },
+  "images/PPT_PresentationSpecification_page_007.png": {
+   "bytes": 119651,
+   "sha256": "14ca4d880d2bc944ce608e8edb68b0f4a78cfe287c15fe5150dc685b3a7c7e1c"
+  },
+  "images/PPT_PresentationSpecification_page_010.png": {
+   "bytes": 197533,
+   "sha256": "270087ff55290eacb8ef19bc9e37844e022001658f71b77e85525a880fe04be0"
+  },
+  "images/PPT_PresentationSpecification_page_025.png": {
+   "bytes": 148145,
+   "sha256": "e33983f9e8b82565509cf7eea3824129ef12fff8e4cb4f049dcf3738f49ac86f"
+  },
+  "images/PPT_StewartCalcET7e_03_02_page_007.png": {
+   "bytes": 214407,
+   "sha256": "2fea47743eed2bae256a65649009d6d9e9412578c5b85857f5d266cd07de6c2f"
+  },
+  "images/PPT_StewartCalcET7e_03_02_page_014.png": {
+   "bytes": 177154,
+   "sha256": "68d20780573d33cbb26248823a9c2aa9bed5d51364282c72975a7a7d6b7444c3"
+  },
+  "images/PPT_StewartCalcET7e_03_02_page_015.png": {
+   "bytes": 175917,
+   "sha256": "3b1d702df81e16691e0995291e5b1f800c303c07c96bca3c4dbe80433f09c05a"
+  },
+  "images/PPT_The Right Moves_page_010.png": {
+   "bytes": 367696,
+   "sha256": "7b9ab4e221ba331764d0684ac849ba31bcf2449924dd40c5c12f4f4e6cafc5f1"
+  },
+  "images/PPT_The Right Moves_page_024.png": {
+   "bytes": 385990,
+   "sha256": "bc8edadf9e33dbe714c64fad46079abcdd02ce2dfeb47f20e7a8da290c914e9a"
+  },
+  "images/PPT_Transfer-Orientation-2012_page_004.png": {
+   "bytes": 450021,
+   "sha256": "28964686746beb16417d620ce0a78067d05bb43dd75d4eb52accfab4b5dead9a"
+  },
+  "images/PPT_all655920_page_002.png": {
+   "bytes": 182291,
+   "sha256": "d9f7abf361c5151b2f790b54d0caa01a307a554dfca91531f06a8593ab9996c0"
+  },
+  "images/PPT_all655920_page_003.png": {
+   "bytes": 128136,
+   "sha256": "8fa008e2633719c830b6abbaab722586b708a024b1e07dd5e7064155bec0c72b"
+  },
+  "images/PPT_ch7_page_020.png": {
+   "bytes": 232075,
+   "sha256": "f58f2dce84b8c36e74422e497419074ec0068147690c915a5f45f2df05649614"
+  },
+  "images/PPT_ch7_page_021.png": {
+   "bytes": 235782,
+   "sha256": "02575ef9a7d8761672ec94492711b39a9f77d0f6db9f2a1fb9a5c12a1472b09c"
+  },
+  "images/PPT_ch7_page_028.png": {
+   "bytes": 119330,
+   "sha256": "d9b887eaeb02d75529175e8703ce0c0e4f04180f684030cf6acb29fef519d0d6"
+  },
+  "images/PPT_ch7_page_035.png": {
+   "bytes": 241988,
+   "sha256": "ba38c0c8672efb9310b2c039f1478e7c86a94701ed7ac5da7eeceaf1df8bb041"
+  },
+  "images/PPT_ch7_page_057.png": {
+   "bytes": 281851,
+   "sha256": "46c3ff5de722184fc1c6faaecc600998c7b84035b4588fe3906fbba935c83608"
+  },
+  "images/PPT_ch7_page_132.png": {
+   "bytes": 254065,
+   "sha256": "b391576e17fc58b5598525c1c3eb22903fc4c7e0277a1ed3cfc04d4bfef190ed"
+  },
+  "images/PPT_ch7_page_136.png": {
+   "bytes": 224971,
+   "sha256": "9dcbf54a42f97ec64a804ed454d5dc480c395b78cc7b106646cbc4d1d1730027"
+  },
+  "images/PPT_english-guidelines-for-humanities-students.zp199743_page_002.png": {
+   "bytes": 214435,
+   "sha256": "8fa1c3f5129709aefaec179c492cda9209b95c16d2015cec58e0b2611290b582"
+  },
+  "images/PPT_english-guidelines-for-humanities-students.zp199743_page_011.png": {
+   "bytes": 216290,
+   "sha256": "d956bd28d9aaa427fcddcabb78d537cbf57896c966a8bbf5f7c6b5772114c111"
+  },
+  "images/PPT_english-studies-s6-on-the-road-resource-3_page_003.png": {
+   "bytes": 171657,
+   "sha256": "ea5578c458df7406059459690e6f7d820bef4cea5ca1413a97b972c67d878418"
+  },
+  "images/PPT_english-studies-s6-on-the-road-resource-3_page_005.png": {
+   "bytes": 136486,
+   "sha256": "2ca511bc6e9a707b810bbbc894d9432f8ffe167a4ef7dd633915104e01172670"
+  },
+  "images/PPT_fundamental_theorem_of_calculus___page_002.png": {
+   "bytes": 134514,
+   "sha256": "40e9ff643768881bf4241f628a19322f08b983378d58330269877b5a393541f9"
+  },
+  "images/PPT_fundamental_theorem_of_calculus___page_005.png": {
+   "bytes": 141125,
+   "sha256": "3f0b6519bf2d25f715267d84c0f131afd832eb06aaef64a094b677c22badb9f4"
+  },
+  "images/PPT_fundamental_theorem_of_calculus___page_006.png": {
+   "bytes": 139093,
+   "sha256": "44dfd4fe9e5e06f053673ad405cb621815f1fc4fb4c1307b1acb2c81c7cb78de"
+  },
+  "images/PPT_fundamental_theorem_of_calculus___page_013.png": {
+   "bytes": 118772,
+   "sha256": "626e6eefcd9f105b4a79b85e568880bc0c6079f2cd50c392978bfe7062c8c926"
+  },
+  "images/PPT_lay_linalg5_01_05_page_003.png": {
+   "bytes": 146950,
+   "sha256": "43d0ff9edeabba376429edc4cbeb53ccbfca6d905a87c39fdc44231402083050"
+  },
+  "images/PPT_lay_linalg5_01_05_page_004.png": {
+   "bytes": 142748,
+   "sha256": "2b019e0b2d18e100766858397cc8383d595cc321ad3e3ea48a4229d79661665e"
+  },
+  "images/PPT_lay_linalg5_01_05_page_005.png": {
+   "bytes": 130697,
+   "sha256": "019e674809a0d46c90f8ddd278f46c0bfe66483e1affcfbb2be511a3e2fcd989"
+  },
+  "images/PPT_lay_linalg5_01_05_page_008.png": {
+   "bytes": 156322,
+   "sha256": "e6d734b0e9fd4b33de35536a9fdf35a8e62e9d2c9113f38528233432c7d8bfc6"
+  },
+  "images/PPT_lay_linalg5_01_05_page_009.png": {
+   "bytes": 114078,
+   "sha256": "b18da2772edcba34e77ce7d707bee7e0315a186ec9b7b20d9c968b29d8c2a09a"
+  },
+  "images/PPT_lecture1_page_005.png": {
+   "bytes": 141216,
+   "sha256": "4475e0120a153ba3063fd3485af78294aca2f864182ca2d5d57946e9eea8777c"
+  },
+  "images/PPT_linear-algebra primer_page_007.png": {
+   "bytes": 137129,
+   "sha256": "cc779b321519b0c1d080db6d0afb5a6d81716bf25392cda47debf613e1e61ac8"
+  },
+  "images/PPT_linear-algebra primer_page_016.png": {
+   "bytes": 132075,
+   "sha256": "42353c4e11e57bb65470db17ee19a8a42d4eff85234b5000410a36e128dfa9d4"
+  },
+  "images/PPT_session 10_page_022.png": {
+   "bytes": 58336,
+   "sha256": "ef1c255d8af126a18e174db28a8777371e9ad528d73b5275913f8323ba563188"
+  },
+  "images/PPT_session 10_page_023.png": {
+   "bytes": 54420,
+   "sha256": "3a34b031f51b13c65d2212cbd1d06e11d3b26dd270a435acba1ef49920bf5258"
+  },
+  "images/PPT_session 10_page_028.png": {
+   "bytes": 61146,
+   "sha256": "54fbd084b224d48a665f164d0c53bd279b1b01ae259de93b51d4babf6b87836c"
+  },
+  "images/PPT_sociolinguistics_page_015.png": {
+   "bytes": 188192,
+   "sha256": "e69333afc08832dd54adfdc8f494f978f459c378c39a38727bfc0304c9ef527a"
+  },
+  "images/_long/1fae1162fa4e2da5b4c6fe5e.png": {
+   "bytes": 319801,
+   "sha256": "c3c359458792507d1118ee16c0ceef7cd504dd902111506446ad72173808e591"
+  },
+  "images/book_en_40.Puzzles.and.Problems.in.Probability.and.Mathematical.Statistics,.Schwarz,.Springer,.2008_page_064.png": {
+   "bytes": 186616,
+   "sha256": "d92da80802986b2b754ca15984bc77bb7be59fb1b87e0ed51f037cae0b382f8c"
+  },
+  "images/book_en_A.Course.in.Abstract.Harmonic.Analysis.-.Gerald.B.Folland.0849384907_page_119.png": {
+   "bytes": 679224,
+   "sha256": "bb034c909ed75a6dc6e611499c0e61bb446990305d25c703d27beb6b20718d2f"
+  },
+  "images/book_en_[\u642c\u4e66\u5320#20][HTML5 Canvas].2011.\u82f1\u6587\u7248_page_208.png": {
+   "bytes": 162290,
+   "sha256": "9a910747454efe1805202e071adfdd75cce01adf8e1506abd55c4b2dc8af7e2b"
+  },
+  "images/book_en_\u56fd\u5916\u6570\u5b66\u6559\u6750-\u6570\u8bba-Melvyn B. Nathanson\u2014Elementary Methods in Number Theory_0242.png": {
+   "bytes": 195933,
+   "sha256": "fbe3f26ac7c9f9bdba30bc73aff1accdee7692ca8a397dd286673c6305c27160"
+  },
+  "images/book_en_\u56fd\u5916\u6570\u5b66\u6559\u6750-\u975e\u6570\u5b66\u4e13\u4e1a\u6559\u6750-\u7ebf\u6027\u4ee3\u6570-Gilbert Strang\u2014Linear Algebra and Its Applications 4e_0007.png": {
+   "bytes": 406329,
+   "sha256": "6d58f2ee62a255ae9a8322ca75110a064b40dc6fce9b524f4898811976aa7b7f"
+  },
+  "images/book_en_\u56fd\u5916\u6570\u5b66\u6559\u6750-\u975e\u6570\u5b66\u4e13\u4e1a\u6559\u6750-\u7ebf\u6027\u4ee3\u6570-Gilbert Strang\u2014Linear Algebra and Its Applications 4e_0451.png": {
+   "bytes": 333262,
+   "sha256": "e68ad1c19dbcde849c9c62c33a9e286768ae41efc53b9146a45263d66740af6f"
+  },
+  "images/book_en_\u642c\u4e66\u5320-3282-Python Web Scraping 2nd Edition-2017-\u82f1\u6587\u7248_page_195.png": {
+   "bytes": 288883,
+   "sha256": "af0329eb47f19dd1f283e6d5a94f302182c67d15798b0e7d96e203a1853927e1"
+  },
+  "images/book_en_\u642c\u4e66\u5320-3473-Reactive Programming with RxJS-2015-\u82f1\u6587\u7248_page_003.png": {
+   "bytes": 187228,
+   "sha256": "be387238dd7a8cef27349e94b512aefb293940b764f7f32e144ed813026a3d35"
+  },
+  "images/book_en_\u642c\u4e66\u5320-3473-Reactive Programming with RxJS-2015-\u82f1\u6587\u7248_page_021.png": {
+   "bytes": 307681,
+   "sha256": "5a2885a5362c5ca8e8cc4d0014642c32a7f1f04c15533cb7fd19572eeeec17cd"
+  },
+  "images/book_zh_CNASGL0092018_extracted_page_69.png": {
+   "bytes": 95534,
+   "sha256": "2898e2002eff38b5671d7b3f8c01f1e84264fb05b06cf03298cc521c0dceb149"
+  },
+  "images/color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed\uff084-5\u5e74\u7ea7\uff09_\u4eba\u6559\u65b0\u8d77\u70b9\u4e94\u5e74\u7ea7\u82f1\u8bed\u4e0a\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed5A\u7535\u5b50\u8bfe\u672c_page_004.png": {
+   "bytes": 872546,
+   "sha256": "94cf568b778b23c3d991858d461703b1fc180da77474db11f92070e56ab5318d"
+  },
+  "images/color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed\uff084-5\u5e74\u7ea7\uff09_\u4eba\u6559\u65b0\u8d77\u70b9\u4e94\u5e74\u7ea7\u82f1\u8bed\u4e0a\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed5A\u7535\u5b50\u8bfe\u672c_page_006.png": {
+   "bytes": 2533320,
+   "sha256": "20e7ec86ca4aaf8c99e540b403dc5276223bbe87a4a473a3fa4f0776da2ca887"
+  },
+  "images/color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed\uff084-5\u5e74\u7ea7\uff09_\u4eba\u6559\u65b0\u8d77\u70b9\u4e94\u5e74\u7ea7\u82f1\u8bed\u4e0b\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed5B\u7535\u5b50\u8bfe\u672c_page_027.png": {
+   "bytes": 2095863,
+   "sha256": "39aed341a8302e272166b95d450d30723a55ac8a1b30af43ac9d57b5b40f3fd1"
+  },
+  "images/color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed\uff084-5\u5e74\u7ea7\uff09_\u4eba\u6559\u65b0\u8d77\u70b9\u4e94\u5e74\u7ea7\u82f1\u8bed\u4e0b\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed5B\u7535\u5b50\u8bfe\u672c_page_046.png": {
+   "bytes": 1763822,
+   "sha256": "0a00e0562cd745b62603b5f1aa2c47c990550834e5f40ec6684ad88913d3d182"
+  },
+  "images/color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed\uff084-5\u5e74\u7ea7\uff09_\u4eba\u6559\u65b0\u8d77\u70b9\u56db\u5e74\u7ea7\u82f1\u8bed\u4e0a\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed4A\u7535\u5b50\u8bfe\u672c_page_091.png": {
+   "bytes": 2144356,
+   "sha256": "175d591c6559f87bd62ca3b23aa57866d78656a9ccffbeff8cfd9ffe7a62152f"
+  },
+  "images/color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed\uff084-5\u5e74\u7ea7\uff09_\u4eba\u6559\u65b0\u8d77\u70b9\u56db\u5e74\u7ea7\u82f1\u8bed\u4e0b\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed4B\u7535\u5b50\u8bfe\u672c_page_047.png": {
+   "bytes": 1736691,
+   "sha256": "bb25cfb4a75af8e86bbadb8e2e002a9040a70f5ea683f7970833bbbfd2bcde02"
+  },
+  "images/color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed\uff084-5\u5e74\u7ea7\uff09_\u4eba\u6559\u65b0\u8d77\u70b9\u56db\u5e74\u7ea7\u82f1\u8bed\u4e0b\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed4B\u7535\u5b50\u8bfe\u672c_page_048.png": {
+   "bytes": 2138415,
+   "sha256": "8bb6a7f9551427e77c26248188d0388d6285fcc2ce9e59569bb016c985351004"
+  },
+  "images/docstructbench_dianzishu_zhongwenzaixian-o.O-63710191.pdf_336.jpg": {
+   "bytes": 289590,
+   "sha256": "2fbdc1b68386d7120400bfa232c7049f2e83757bb0b1bc1d9ef842d30ddef1c8"
+  },
+  "images/docstructbench_enbook-zlib-o.O-17208435.pdf_105.jpg": {
+   "bytes": 867261,
+   "sha256": "8498d0aa3f7e6beb68627bb6848621d7a72f65dc2396837f61cf6cbaec1d8bf7"
+  },
+  "images/docstructbench_enbook-zlib-o.O-17342542.pdf_25.jpg": {
+   "bytes": 214138,
+   "sha256": "55b4772479e0bc7dc68561ea54685730d2c08372a2c207035584a40e650afa46"
+  },
+  "images/docstructbench_enbook-zlib-o.O-19221575.pdf_1173.jpg": {
+   "bytes": 292124,
+   "sha256": "7a28738dc334089c664e4beeb8182df42f8c9e5ad9099d607f134fbf4a1ed73b"
+  },
+  "images/docstructbench_enbook-zlib-o.O-21353024.pdf_39.jpg": {
+   "bytes": 481285,
+   "sha256": "c459bb2a736bee58b858c7f7c82fe401e9b08e5c5d4300e75cdc7350f52e9d4d"
+  },
+  "images/docstructbench_enbook-zlib-o.O-22206811.pdf_5.jpg": {
+   "bytes": 598943,
+   "sha256": "63c792afb9810e29f428dcadba9d2c58dadd69185fa7ab9e11822893da12d9ca"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-ajhb.10190.pdf_5.jpg": {
+   "bytes": 698396,
+   "sha256": "5fe73ef247263ce0b7fe8b6905ddc72cdd1f20f8c641c06bb624243e5acdb435"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-bf00151572.pdf_3.jpg": {
+   "bytes": 459744,
+   "sha256": "67e5a56bc14f8d5d2c87e6156b0bc576da3e2dda5510386937f16f9ba1cc8872"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-bf03175144.pdf_4.jpg": {
+   "bytes": 832426,
+   "sha256": "299daa711a9fa60bfb90d1f24f66c5352f5d6c1895ecc571a1e9879a105f9115"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-ceat.200600266.pdf_2.jpg": {
+   "bytes": 862276,
+   "sha256": "a062e2b04990df15c6b7bbdd41ddeef395e60c90cf90662dad7fd374571a4686"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-ceat.200600410.pdf_8.jpg": {
+   "bytes": 402967,
+   "sha256": "0977e1ebe5f2105c6961b95ee7fc5b4a8f8eb1ab0a5e8e9b33ac4f8e99f2a46c"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-chin.200427104.pdf_1.jpg": {
+   "bytes": 136010,
+   "sha256": "fc2b1b3a2f8d1d4aa4212e1d2580eba79f7c137fbf2abf2e29620411ca6da319"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-chin.201025015.pdf_1.jpg": {
+   "bytes": 132775,
+   "sha256": "1201d95f39e23db66dcb5e2a5d065d8277f345fecb446208f25bef2ec416d6a9"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-hup.777.pdf_7.jpg": {
+   "bytes": 562083,
+   "sha256": "e334e4f823c20f95d0edf976f798cd899cae9327fa2d38c7f1ca77bb03c1b5f1"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-hyp.1040.pdf_9.jpg": {
+   "bytes": 542122,
+   "sha256": "4130049fe5321619a31acec95f9a361bd37b6c97ccb1f798df81a81da9978fc2"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-hyp.1092.pdf_1.jpg": {
+   "bytes": 745175,
+   "sha256": "6c34770354f7cbcdab3fb611e7364d72c1f44bfb042ebe35c12e90fdc95db37f"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-ijc.22820.pdf_4.jpg": {
+   "bytes": 866052,
+   "sha256": "d708dfdbe96d6efd7346d206a7ecfd24f770f5e4fc5c4e072d402494071e2578"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.1444-2906.2002.00466.x.pdf_4.jpg": {
+   "bytes": 632559,
+   "sha256": "6ce6eadfc3456678fa2da06b781ec164ef4fddef16f9a814c9bc82e31b0251d7"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.apcata.2004.01.008.pdf_6.jpg": {
+   "bytes": 226340,
+   "sha256": "432e3729218838fae1aa73d2c2c4fe7987206651678aa2e361c72029008421ec"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.chroma.2005.03.134.pdf_6.jpg": {
+   "bytes": 281970,
+   "sha256": "cbd24e3d7b44c8da3a1010d156975d718501668c59849e156194448d96974504"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.chroma.2005.08.021.pdf_7.jpg": {
+   "bytes": 929750,
+   "sha256": "d8b9c9f494f3cafb046433b72264e74da1ae61ae6221671579b1558ba05e6734"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.ergon.2003.12.002.pdf_5.jpg": {
+   "bytes": 752034,
+   "sha256": "c742c22767e6b394de24ae0e132585c049cd8116ded37e38d29602688ce62e5c"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.ergon.2004.09.009.pdf_13.jpg": {
+   "bytes": 561320,
+   "sha256": "6b2321180692237f1b390fb27f0bd2fd54a6a4ba3aa7cf32eee99b5193d9a518"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.ergon.2006.10.025.pdf_6.jpg": {
+   "bytes": 976702,
+   "sha256": "66f6847540913d383a7c4ebd429d0aec097b73bebdaa592bbfad7d2217a28f31"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.jcrimjus.2010.04.003.pdf_8.jpg": {
+   "bytes": 1304551,
+   "sha256": "3ed521bd8c502a557ca6a5d05b3b596eb41d08a1ce91fcf16d7af2c8636d012c"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.jpg": {
+   "bytes": 979003,
+   "sha256": "5ea3aa610b8e1f4185eb0391d60f1a2c7e86245565a4dae11e3001bc1a9337f4"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.physletb.2004.06.101.pdf_3.jpg": {
+   "bytes": 444407,
+   "sha256": "72973d16afd94a4466b4070af16e7c6ad5ea6f58a4dab739c5be9a2abceffe32"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-j.snb.2004.05.025.pdf_5.jpg": {
+   "bytes": 512770,
+   "sha256": "19eb02299a6a46ef26cea745fe87d14ee87ff33ec1c58cb7324c127c4514c6b5"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-s00128-008-9367-z.pdf_4.jpg": {
+   "bytes": 477989,
+   "sha256": "b239f0347a86b489a082ed4bd66e6d2328d3260f1ed05731de7edd930208491d"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-s00396-003-0935-9.pdf_2.jpg": {
+   "bytes": 500764,
+   "sha256": "2c6f736d33b625595de0ddb7e95fa7ceb8e604b46261a13c4930431438a799fe"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-s0167-8655%2801%2900019-8.pdf_10.jpg": {
+   "bytes": 619688,
+   "sha256": "ddcd104f259ef38dc7a122cbc8e06c838061dab85e2a1438b0a200d77780ac9c"
+  },
+  "images/docstructbench_llm-raw-scihub-o.O-s10555-005-1578-8.pdf_5.jpg": {
+   "bytes": 510659,
+   "sha256": "2a35a74a37afc559245027f4fa381d7bce7fdfd05fb4b05a874d47e7f587d946"
+  },
+  "images/docstructbench_llm-raw-the-eye-o.O-Chapter14.pdf_2.jpg": {
+   "bytes": 440873,
+   "sha256": "89be6fd5ec9747a2a56b62a1f4e83a22191f72efa725724fd9e068ff64885697"
+  },
+  "images/docstructbench_llm-raw-the-eye-o.O-ST-169-R1-072694.pdf_76.jpg": {
+   "bytes": 265034,
+   "sha256": "d305f7866b1db2279b8a36d9cab2f0b3ee57ce02f82f80c108af3dcd4565697c"
+  },
+  "images/docstructbench_llm-raw-the-eye-o.O-Team%20Bravo%20-%20System%20Error.pdf_9.jpg": {
+   "bytes": 606473,
+   "sha256": "2b7c8c3b12421bcae6561572bd8409b9bb013e8ed8ddc25e33dc23c298748d54"
+  },
+  "images/exam_paper_2004-2019\u4e0a\u6d77\u9ad8\u8003\u82f1\u8bed\u542c\u529b\u539f\u6587\u548c\u7b54\u6848_page_002.png": {
+   "bytes": 5126642,
+   "sha256": "31c0d2828a3fddb21654a622f915c132251b39eaeb9aa58fc884f30b95e6acfa"
+  },
+  "images/exam_paper_2016\u5e74\u5b89\u5fbd\u7701\u4e2d\u8003\u82f1\u8bed\u8bd5\u9898\uff08\u89e3\u6790\uff09_page_003.png": {
+   "bytes": 303007,
+   "sha256": "11485df0351fbc277beb14493273db2600a9ecc60fcf446fb078a8411e0b56b2"
+  },
+  "images/exam_paper_en-file-putnam-archive_1996_Problems_1996_page_001.png": {
+   "bytes": 391462,
+   "sha256": "5e2237d1e9a02c9874efee5858a8f1c9b0fafbea7ef1e244a9f2c7fe33b30d7a"
+  },
+  "images/exam_paper_en-file-putnam-archive_1996_Solutions_1996s_page_003.png": {
+   "bytes": 500030,
+   "sha256": "ecb05137a7a1e01b07dcd827e0ab96c217bd8e6de35eb18ceed1b606eeab8418"
+  },
+  "images/exam_paper_en-file-putnam-archive_1997_Solutions_1997s_page_002.png": {
+   "bytes": 498128,
+   "sha256": "3bbc72fbc87234f6c256ad28ad5f8cd0a075f159fb9fe683bd4b596ee946ed7e"
+  },
+  "images/exam_paper_en-file-putnam-archive_2001_Solutions_2001s_page_002.png": {
+   "bytes": 458633,
+   "sha256": "197fd72772f4a418dca2cd8c235b4a6eac09399c85b2b0d79b4bcf15bec5284b"
+  },
+  "images/exam_paper_en-file-putnam-archive_2003_Solutions_2003s_page_001.png": {
+   "bytes": 445590,
+   "sha256": "10404b1890795b9ec83fd2465f8e1b26c2362474a6e8bcc10a6c512bbc93abc2"
+  },
+  "images/exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_007.png": {
+   "bytes": 317534,
+   "sha256": "22dc66ab90ada30c3a323139908e556ea74d9a9fdaa8a90afba9ca9aaaec81af"
+  },
+  "images/exam_paper_en-file-putnam-archive_2008_Solutions_2008s_page_005.png": {
+   "bytes": 593048,
+   "sha256": "53b26dafe97cfc39b2df09549f2ac01a97c4b53a020b4e7d09b2c9ff143812ed"
+  },
+  "images/exam_paper_en-file-putnam-archive_2009_Solutions_2009s_page_002.png": {
+   "bytes": 541198,
+   "sha256": "74cac6931fe6e86e26c094f68984f76ba4e0f4f51c3ded4c6fcbe483134507a3"
+  },
+  "images/exam_paper_en-file-putnam-archive_2013_Problems_2013_page_002.png": {
+   "bytes": 173261,
+   "sha256": "5bf98977353643999616d974a9fe3168b56dc770a60181bc2aa8d849b464d91d"
+  },
+  "images/exam_paper_en-file-putnam-archive_2014_Solutions_2014s_page_003.png": {
+   "bytes": 546623,
+   "sha256": "ab27476816ea41cb1a788df74f5425d936f91bf0dbb70bfd8613b7feff153ce9"
+  },
+  "images/exam_paper_en-file-putnam-archive_2015_Solutions_2015s_page_005.png": {
+   "bytes": 554795,
+   "sha256": "62a84a3041582db04a1f6997ea4fe83541a0e3be188fe3cb9977a454cedb4306"
+  },
+  "images/jiaocai_P0-9.pdf_9.jpg": {
+   "bytes": 338486,
+   "sha256": "5bf43421558223d2467e343bcb6b1db74376afed1c89687f2e8bf5ae0723d877"
+  },
+  "images/jiaocai_jiaocai_en_595.jpg": {
+   "bytes": 310334,
+   "sha256": "148f45434605998aca3510e69895f34e3a4cd7168bd46317c6fa01cd1ba7ac4a"
+  },
+  "images/jiaocaineedrop_Chap11.pdf_10.jpg": {
+   "bytes": 653516,
+   "sha256": "119288827ebafa222fe7d58a00d336f0a02dfcbe9d64eac0ed7352986c0ccb15"
+  },
+  "images/jiaocaineedrop_Evans_PDE_Solution_Chapter_6_Second-Order_Elliptic_Equations.pdf_5.jpg": {
+   "bytes": 292729,
+   "sha256": "343f7425daf6e5f73d4784900650fe477756f84a230108af251e35585d854dee"
+  },
+  "images/jiaocaineedrop_chap02.pdf_16.jpg": {
+   "bytes": 591061,
+   "sha256": "be11ff0d4655ffff8100dde8691a147c0e9d36bb1eaeeec91e715965be9fc9e6"
+  },
+  "images/jiaocaineedrop_chap15.pdf_3.jpg": {
+   "bytes": 428301,
+   "sha256": "9159d88e2e24ab73bc3acfe5fdc8ebe06ca8f091bbc3fb3da1edac3be20d67c0"
+  },
+  "images/jiaocaineedrop_chem-203343.pdf_121.jpg": {
+   "bytes": 364283,
+   "sha256": "63cea7ae881ea1282aecadb4c60a689779b50b3e91d6dc36df4d63e009f1d5ef"
+  },
+  "images/jiaocaineedrop_chem-323236.pdf_183.jpg": {
+   "bytes": 336915,
+   "sha256": "35b13a255bf99b9a5cd6021cafc3816fd8fceb306a13a3f896cca30e69b0d126"
+  },
+  "images/jiaocaineedrop_chem-436205.pdf_793.jpg": {
+   "bytes": 282960,
+   "sha256": "9a9bffc3dd0220773e6bee1eb31e4c803bc53355b24d237633ec2291fe94e836"
+  },
+  "images/jiaocaineedrop_glossary.pdf_7.jpg": {
+   "bytes": 486980,
+   "sha256": "ea4aa474223506fee281736acdd7824a0397f3bed29a849c80a9085832c01353"
+  },
+  "images/jiaocaineedrop_jiaocai_needrop_en_1249.jpg": {
+   "bytes": 368371,
+   "sha256": "d5bdd3195ed0c2dcfd6349de60c88fcdbda779aa21b5b121d9e210500b836381"
+  },
+  "images/jiaocaineedrop_jiaocai_needrop_en_3718.jpg": {
+   "bytes": 377236,
+   "sha256": "dd205b73be7d65af2102c7148eadb7513ec45ec3fe7e84f7828b5702ca9a02a5"
+  },
+  "images/jiaocaineedrop_jiaocai_needrop_en_453.jpg": {
+   "bytes": 341546,
+   "sha256": "02d9d43f4db441c7f4a33f185a3753611dfacd3aae5122b5bc194386db6a3dcc"
+  },
+  "images/jiaocaineedrop_socialsci-74973.pdf_31.jpg": {
+   "bytes": 531314,
+   "sha256": "3170389d681aed1aeb91e5a8ee90f55901357ade940bf6a02ad253c9d9dae8e1"
+  },
+  "images/magazine_TheEconomist.2023.11.18_page_082.png": {
+   "bytes": 4835536,
+   "sha256": "5962d372b626732e758ab6d10bd0ffe76dfa4e7fab520c524c2c439b183fb967"
+  },
+  "images/magazine_TheEconomist.2023.11.25_page_006.png": {
+   "bytes": 2562497,
+   "sha256": "4b07bb93eeaa79ab72490308aaa38fe27a322c7db189c356c5a9b26f6e252f0e"
+  },
+  "images/magazine_TheEconomist.2023.11.25_page_068.png": {
+   "bytes": 5244414,
+   "sha256": "3e1ae4a9f18408c1ba51ad0e2fdc096a3d3e618128c0da23072f18a85bc3c27b"
+  },
+  "images/magazine_TheEconomist.2023.12.09_page_009.png": {
+   "bytes": 769210,
+   "sha256": "eff1c820227bcb675d91c437ce3319d5d940db4075e15ebe80068684ccf72bc0"
+  },
+  "images/magazine_TheEconomist.2023.12.23_page_012.png": {
+   "bytes": 14967311,
+   "sha256": "e5b73e9ba51b884d79c2a9ea312dd8d23d14ac633f8e9b360d9702b23f602285"
+  },
+  "images/magazine_TheEconomist.2023.12.23_page_024.png": {
+   "bytes": 18175600,
+   "sha256": "55053b88d1900f46a3c7ff75521f8c0e83ccabcb5fae854fc14b6b81ef828543"
+  },
+  "images/magazine_TheEconomist.2024.02.24_page_068.png": {
+   "bytes": 6517510,
+   "sha256": "bbcc998991b981e3b4fabed9794516ad905f7d01f8f79bb7c5c7260d97667de9"
+  },
+  "images/magazine_TheEconomist.2024.03.02_page_028.png": {
+   "bytes": 6589786,
+   "sha256": "a0efdec4d2a37be8aaa8fee7bb7c9676b04afd1c3b5f2db073709b2f44e17a79"
+  },
+  "images/magazine_TheEconomist.2024.03.02_page_031.png": {
+   "bytes": 7359468,
+   "sha256": "496d1cb47e276c8d2b57d8c3a6a56e053b6c3992f3dea0132604c8f2158d711c"
+  },
+  "images/newspaper_0edcd83c195557b43279fa73edaa59aa_1.jpg": {
+   "bytes": 781825,
+   "sha256": "71c10c15401bd6f3758bc4ba9b6bfff39880a64830d73387ef9cf47588dd0512"
+  },
+  "images/newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_11.jpg": {
+   "bytes": 881960,
+   "sha256": "37c433fe858c3c48eb4f5ce8be6f1307367767af2b0fd0042cbf9594016b9a16"
+  },
+  "images/newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_14.jpg": {
+   "bytes": 884636,
+   "sha256": "4b79f5631d5352908bce6b4a92dd1898d130d2deea483f94f2be5a6dd027e10d"
+  },
+  "images/newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_18.jpg": {
+   "bytes": 636270,
+   "sha256": "37b5322bc57c91fb31fda702c95555522cd70b92498181d607eedc0dc246b502"
+  },
+  "images/newspaper_5e266dfd9c498cab274e12a7b4a75755_3.jpg": {
+   "bytes": 897495,
+   "sha256": "f071e233c34208af408742f801bbcf936140de1794778804fea8cfbeddb4bc34"
+  },
+  "images/newspaper_Daily Mail_2022-08-01@magazinesclubnew_page_009.png": {
+   "bytes": 4772862,
+   "sha256": "5b34e17e35760910b07d4b95c91b41119a84f2d8066afe1c3aa34c2a3dfe2391"
+  },
+  "images/newspaper_Daily Mirror 2025-1-8@magazinesclubnew_page_034.png": {
+   "bytes": 1670230,
+   "sha256": "14a0a32b2e145147ef774015d12e4cf3e81ce4df7c8014942eaaa6bf3ee75f7e"
+  },
+  "images/newspaper_Daily Mirror 2025-1-8@magazinesclubnew_page_058.png": {
+   "bytes": 3288941,
+   "sha256": "c2f3736dd34334028373ba72229d339b81ebd7e56bd762fa87d07ddf461210dc"
+  },
+  "images/newspaper_Daily Star 2025-1-8@magazinesclubnew_page_060.png": {
+   "bytes": 405371,
+   "sha256": "349031e6cc7405ff918f51fd86fad3d01947cf2f2e3298d1b7775741a0822523"
+  },
+  "images/newspaper_The Guardian UK_0801@magazinesclubnew_page_051.png": {
+   "bytes": 9655214,
+   "sha256": "9a90df26d192b857cab1c8c685f77e38816b6e0bf212df287229bab52a3ed3ff"
+  },
+  "images/newspaper_The Guardian UK_0801@magazinesclubnew_page_061.png": {
+   "bytes": 8273515,
+   "sha256": "6298584bcd96d36bb8340fb7eb37fce9c7e869dad6e1edf337a13acf38f2a646"
+  },
+  "images/newspaper_The Times UK_0801@magazinesclubnew_page_001.png": {
+   "bytes": 2575849,
+   "sha256": "af47df7d4e43620fc1db0c8301c35433b84d380634d5292f9cd497f2f9d8e229"
+  },
+  "images/newspaper_The Wall Street Journal - 2025-01-08@magazinesclubnew_page_021.png": {
+   "bytes": 2218304,
+   "sha256": "aec0559e222ca31527ab0ac78673d155a2b228a23d2f4519de789ac7452c0fb4"
+  },
+  "images/newspaper_TheGuardianUS-2025-1-8@magazinesclubnew_page_029.png": {
+   "bytes": 5863770,
+   "sha256": "6808412d65c7bb62c264f260d8c8b2e79b649cd609749b512ff7d0e9a69b2703"
+  },
+  "images/newspaper_USAToday-2025-01-08@magazinesclubnew_page_024.png": {
+   "bytes": 4142317,
+   "sha256": "bf1bb1c10ff67c76015a7da6e98570a255be573107314854a745983f7472f87a"
+  },
+  "images/newspaper_fe5ed29024932fad071afc53807b16ba_4.jpg": {
+   "bytes": 746075,
+   "sha256": "b340eef3517f8efc8f0c593f35d36a0a37179f2b83a5ea85812302d189a262b8"
+  },
+  "images/page-1f9a7efa-1d99-46c5-a2aa-48402d699f06.png": {
+   "bytes": 986610,
+   "sha256": "8473a0c5cd857b4412978b8cd48dfa5ca1e61d93ad86549bef4eeccad34fec39"
+  },
+  "images/page-24b49b01-6c1f-46d2-a389-6e537f9902e1.png": {
+   "bytes": 1622899,
+   "sha256": "ebc4fea86ccb73deec25b59af00677da45032db3fc7d4c59fe8910890954b1c6"
+  },
+  "images/page-2861127b-41a4-44d5-b026-2de9cb408347.png": {
+   "bytes": 967719,
+   "sha256": "2f1cb0ed9b813ceeb573f0de19d7028f05dd7da5db3cf8dc9c4fbc48d247a7a1"
+  },
+  "images/page-2dc37c8b-1547-43dd-8643-fdbecfe5eea8.png": {
+   "bytes": 580724,
+   "sha256": "c654fae0fa59dcf786c34560fe0aa55a4ae08061a777a3bb66d529bcf33f28e4"
+  },
+  "images/page-37a801d0-4422-4ddb-8b45-73b259396212.png": {
+   "bytes": 353434,
+   "sha256": "0adfcc7180363bdd483df84fdaceac5e81dcdf322199d91b2c1b70640b676e4e"
+  },
+  "images/page-39f38730-0ae6-4cfe-8b99-c65d06d09544.png": {
+   "bytes": 333657,
+   "sha256": "be7bc1664f36bb8e60c41feb4fa2d6b4e93d86777d5753b3f357d178b3f6aac0"
+  },
+  "images/page-50ffe5d2-cd27-449a-a813-d4a8c44b12ea.png": {
+   "bytes": 1889030,
+   "sha256": "c01458b8cb10b1f4f41e932dd9b3c263c22807276ed9b15313ac0e9de5e5d7bb"
+  },
+  "images/page-52e82aa9-7bd7-4683-8adc-520cae0291e0.png": {
+   "bytes": 859645,
+   "sha256": "3d8ee69c5011e2baa7b0fd125e0392e6beeb2dc706d9cc09902e6b9d587076fb"
+  },
+  "images/page-550c6f8b-929c-46c8-a3b6-264be02d2993.png": {
+   "bytes": 1184880,
+   "sha256": "ba8f56d359667816e62c1fbedcbbb1249053581d877d1a309dae9ab509b4569f"
+  },
+  "images/page-57d5842c-85c2-41c9-9d37-65aad59c1277.png": {
+   "bytes": 216788,
+   "sha256": "addcd5093674b3a1bbe775883f5a79cfab903dc35af6944a5a7fd9ed537526fb"
+  },
+  "images/page-5b2f2dec-8e96-450f-aea0-b73d46eac172.png": {
+   "bytes": 220416,
+   "sha256": "ff9bc85bd56f292a1b7b0280fe734a31f3de858e41401adbf074e7d628df8b73"
+  },
+  "images/page-60d560a3-cd92-4b7d-b6c5-f0d6ce6dc3f1.png": {
+   "bytes": 303387,
+   "sha256": "3ecabbb0f400441bc29af191727518915bdf2b98d43667a8cee2a97aee0f441d"
+  },
+  "images/page-6486c98f-3fc3-4c8f-b35c-ce6005ecb876.png": {
+   "bytes": 345040,
+   "sha256": "ca123d8a85eaa5d5208e17a19f814dbcb07a683772071bd7c9fafbe0165b3043"
+  },
+  "images/page-776044e4-c33c-420d-84a8-acbffad569bd.png": {
+   "bytes": 2145686,
+   "sha256": "bf89e26193a0a288a4e5bdfdc7a5273d109b8ac8af6913af92d58ddeb7415542"
+  },
+  "images/page-796ae342-1329-4bd4-9e64-4d1379cdd26e.png": {
+   "bytes": 311907,
+   "sha256": "30b44cb172dcfa6c1bd9d5b8f6ee23739d3935d1d231102f611d7b29c609ca78"
+  },
+  "images/page-83a675ab-0021-4979-8293-8af0d36146a0.png": {
+   "bytes": 287234,
+   "sha256": "f6005130e877aaf091246c37cb78848bcdc9fb274639564559ad1626f375eed7"
+  },
+  "images/page-8524b54d-6372-4f9e-a662-5254349cfda3.png": {
+   "bytes": 290273,
+   "sha256": "20b2b787eb6dc80f98ac7f25c98ae336307e8c3eb99223957fee2755c77f6530"
+  },
+  "images/page-b0bdb7a8-c7de-4e6c-9e9c-bf979f3a3227.png": {
+   "bytes": 356668,
+   "sha256": "9592e3e48ec2d77a0a559dc4c5a15b7410870492f17b2be051a395e2939d2b98"
+  },
+  "images/page-c6168ed8-ca6a-4ddd-8bfc-92dec77f1870.png": {
+   "bytes": 206186,
+   "sha256": "7c55bbc29949d5469286f12215f977a55419a40adcab5610050e5be0c228a387"
+  },
+  "images/page-c7fec126-2adb-4094-8110-5d81a92e05b0.png": {
+   "bytes": 278332,
+   "sha256": "e47cd1c7fe0140ede359eae80d78f8e6acf81699a3eb189aff0a96436cb4ef5d"
+  },
+  "images/page-ccfdaadf-2231-4aad-89a9-2caf72099849.png": {
+   "bytes": 924196,
+   "sha256": "8f3c240434e920f569f027239a69462bcd77a35550e3e104b02218b18e0570f6"
+  },
+  "images/page-d127acc0-f8c9-4f01-8e87-b4c19be7cbb0.png": {
+   "bytes": 2337249,
+   "sha256": "74daf96f3aba6c9e55cb33d9b9c68aa61ae702d45eb12180f791bd897f54cbca"
+  },
+  "images/page-d2816bbe-3c28-4905-ad6d-5f873b525de3.png": {
+   "bytes": 257255,
+   "sha256": "03b7ee778378f215dc834b9e512210e0d4ed51de5eead27e7fb021d1f68973e6"
+  },
+  "images/page-d4fe8fcc-37e2-4ac1-9ae2-7d00ac937937.png": {
+   "bytes": 212157,
+   "sha256": "fbb752c4667a423fbdb4f61cb379a1b171315936d3277d614b1a04b661640082"
+  },
+  "images/page-dc728bd5-50a9-41e8-9e5a-d4b01e6664a2.png": {
+   "bytes": 273946,
+   "sha256": "dab1e6e50b9f6cce70f088c4806a14db4710cf8e75415953d3a632211b8bffd9"
+  },
+  "images/page-eff3dc3a-8d44-4c68-9c3a-55df4aaf1e36.png": {
+   "bytes": 647783,
+   "sha256": "bb25a08dacf5bbd16904f98164e401ebd5d50d39ba57c15db2f4ffd8b02bdc95"
+  },
+  "images/page-f108020f-edc5-4a27-85d9-d9d9c5d67309.png": {
+   "bytes": 430860,
+   "sha256": "3dccd1fb3bb4378453fad59b6211400537d15fee881e732a94614bd7b00a6673"
+  },
+  "images/scihub_AEM.01420-09.pdf_3.jpg": {
+   "bytes": 402458,
+   "sha256": "bbf32dddddd08449eab6512b6ef57d50070b0174bdaa4e73a1ebe484baced177"
+  },
+  "images/scihub_c2gc35284b.pdf_6.jpg": {
+   "bytes": 464205,
+   "sha256": "0c1b7f4779e1885475942cdca1ac4493f0d4fd1ce964d8c4af138efc8818092d"
+  },
+  "images/scihub_carcin%2Fbgh032.pdf_2.jpg": {
+   "bytes": 507167,
+   "sha256": "305d0ba3b689652ed763d3d501c54b6cfbf5ef54e1693f9ca675769eaadeeaea"
+  },
+  "images/scihub_j.coisb.2017.11.013.pdf_0.jpg": {
+   "bytes": 625427,
+   "sha256": "0e2da99fd16abfff46b10661e1f2488e717c51b1f03189aa191085e77bc22105"
+  },
+  "images/scihub_jneurosci.16-15-04625.1996.pdf_2.jpg": {
+   "bytes": 540372,
+   "sha256": "b080e90fdd8d4476187d2b4de16a06c2470202aece89a6db231fde7cfe40be62"
+  },
+  "images/scihub_journal.pone.0166577.pdf_5.jpg": {
+   "bytes": 501347,
+   "sha256": "514f39e747be4fe9a6ca035f45fe6436bd03701bc8e63867001416179f244cc0"
+  },
+  "images/scihub_jps.21547.pdf_7.jpg": {
+   "bytes": 489964,
+   "sha256": "0b0b14f43e21fc9b57ce7c569312a4761e03fcf47185770e8d8eb5b6915f2627"
+  },
+  "images/scihub_mol.66.4.921.pdf_1.jpg": {
+   "bytes": 702445,
+   "sha256": "ed8c89a9be0e9d6ab3bbd8ddac50644b52bf7076de5a43c8a1656ee85727ed9d"
+  },
+  "images/scihub_pssa.201330411.pdf_0.jpg": {
+   "bytes": 551006,
+   "sha256": "8df01ed194a8a8100245870a55d0fb9d3e28fd437794fa38bbe4e3e7eae0cb1a"
+  },
+  "images/scihub_s00894-012-1568-z.pdf_2.jpg": {
+   "bytes": 460843,
+   "sha256": "baaa470d0937a3c63925450ad266fcf2347d45b36658e60a3d664f915da8701a"
+  },
+  "images/scihub_s12237-014-9873-7.pdf_4.jpg": {
+   "bytes": 333403,
+   "sha256": "3c4028d6267981c8e650c3388a74c8f6a7988185a481524bca666993c662a2b8"
+  },
+  "images/yanbaopptmerge_9081a70ff98b3e7d640660a9412c447d.pdf_1287.jpg": {
+   "bytes": 256264,
+   "sha256": "d977045fd2d26873c81268f425bb3be86fc3b60ce0d10f12c91336f7940c1489"
+  },
+  "images/yanbaopptmerge_SE05.pdf_7.jpg": {
+   "bytes": 197209,
+   "sha256": "660a25910840a721a7a44d85793b39f2e1bc7cf97273a181be1cc891fcce45d9"
+  },
+  "images/yanbaopptmerge_SE17.pdf_10.jpg": {
+   "bytes": 298567,
+   "sha256": "12781faab6fa2b690dc6027de603aea34faf2153dab3d03dfea8a5859a167d88"
+  },
+  "images/yanbaopptmerge_e60b3b61281e87ddf42f9321a9e6ef9d.pdf_159.jpg": {
+   "bytes": 386904,
+   "sha256": "eeb56c47d2ee5efc8afdbb9f1ef66343d059b63231e48d2e1dee7d406c5eb604"
+  },
+  "images/yanbaopptmerge_m3_Unit_1_Where_did_you_go.pdf_5.jpg": {
+   "bytes": 327328,
+   "sha256": "eccaaddd01bf9b338a315c3871354433036c53d1476afd4e4131c14564abf717"
+  },
+  "images/yanbaopptmerge_yanbaoPPT_1015.jpg": {
+   "bytes": 141791,
+   "sha256": "7fdac247e5ea6443b8cd733bb6956a1b3e0e404e2e050ca18e1957c406d1637b"
+  },
+  "images/yanbaopptmerge_yanbaoPPT_1120.jpg": {
+   "bytes": 202444,
+   "sha256": "8299a1a2d55c9d61e3ff0ab7397b486cc2e80816f58b252a3ce32019e2d859cc"
+  },
+  "images/yanbaopptmerge_yanbaoPPT_4565.jpg": {
+   "bytes": 198584,
+   "sha256": "7be0041402340826a3576931ff96e2b5b0b5225d8f123544211861735769410f"
+  },
+  "images/yanbaopptmerge_yanbaoPPT_485.jpg": {
+   "bytes": 263968,
+   "sha256": "09a46e43e341b2057f5e527b4347465808e858a71533879b8924dc59bee23e86"
+  },
+  "images/yanbaor2_ey-beyond-traditional-corporate-governance.pdf_1.jpg": {
+   "bytes": 290675,
+   "sha256": "1c2828438c090d4428267e94b1393bc26f64150091e713bf81fcb45be5bcfd6b"
+  },
+  "images/yanbaor2_ey-icl-harnessing-the-power-of-data.pdf_13.jpg": {
+   "bytes": 195342,
+   "sha256": "29da7ed23c482cfd5edf0182d0c915b37f71f385dc81e10f0a6ff63505bef975"
+  },
+  "images/yanbaor2_ey-is-your-next-step-about-changing-direction-or-directing-change.pdf_4.jpg": {
+   "bytes": 240829,
+   "sha256": "51abd7bc87072b6283ce23bb14ac8f9d77c5f0c7edd050d5e0156627cef99936"
+  },
+  "images/yanbaor2_yanbaoPPT_3745.jpg": {
+   "bytes": 541235,
+   "sha256": "c220ceb97a0a5184305995929feb0dd0a789d5b9fb5481f302a02e105c8ca28e"
+  },
+  "images/yanbaor2_yanbaoPPT_5627.jpg": {
+   "bytes": 266239,
+   "sha256": "28b7489faa828a68e3fa5fb13509cf83b2125c8bf64f7d07634ae93011589ea9"
+  }
+ }
+}

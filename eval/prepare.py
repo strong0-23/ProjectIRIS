@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert a fetched dataset's split pages to ground truth and check its frozen split.
 
     py eval/prepare.py pubtabnet-final-eval
@@ -15,6 +14,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "research" / "eval"))
+
+from iris_eval.preflight import require  # noqa: E402 - standard library only
+
+require(__file__, "rapidfuzz", "apted", "pyarrow")  # before the harness: names the Python in use and the install line
 
 from iris_eval.prepare import main  # noqa: E402
 

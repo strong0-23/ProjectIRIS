@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Download, checksum and unpack evaluation datasets listed in eval/manifests/.
 
     python eval/download.py --list

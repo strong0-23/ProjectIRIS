@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run a candidate reader over one split and write its predictions.
 
     py eval/run_reader.py --reader tesseract --dataset pubtabnet-final-eval --split dev --out <run>/predictions
@@ -17,6 +16,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "research" / "eval"))
+
+from iris_eval.preflight import require  # noqa: E402 - standard library only
+
+require(__file__, "rapidfuzz", "apted", "PIL")  # before the harness: names the Python in use and the install line
 
 from iris_eval.run_reader import main  # noqa: E402
 

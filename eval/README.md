@@ -73,6 +73,21 @@ script finds the harness itself, so there is nothing to `set` first (no `PYTHONP
 `$env:`), and the same line works in Command Prompt and PowerShell. `py eval\<script>.py --help`
 lists a script's options.
 
+### If a command says a package is missing
+
+A computer can have more than one Python, and `pip` installs into one of them only. When a script
+needs a package that the Python running it does not have, it stops with a short message: which
+Python is running (its full path and version), the missing packages, and the line that installs
+the requirements into that same Python, for example:
+
+```
+"C:\Users\<you>\AppData\Local\Programs\Python\Python314\python.exe" -m pip install -r research\eval\requirements.txt
+```
+
+Copy the line from the message (not this example), run it from the repository folder, then run
+your command again. In PowerShell, type `&` and a space in front of the line. `fetch_pack.py` and
+`download.py` need no packages.
+
 ## Quick start (any machine)
 
 ```bash

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Export the development split (images and ground truth) into one zip, held-out never included.
 
     python eval/export_dev.py --accept-eval-only                 # prepare, estimate, write the zip
@@ -27,6 +26,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "research" / "eval"))
+
+from iris_eval.preflight import require  # noqa: E402 - standard library only
+
+require(__file__, "rapidfuzz", "apted", "PIL", "pyarrow")  # before the harness: names the Python and the install line
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fetch the evaluation data pack: only the pages the split rule selects.
 
     python eval/fetch_pack.py --list

@@ -107,6 +107,7 @@ eval/manifests/*.json --fetch_pack.py (pack planner + split rule; locks in eval/
 | `export` | dev-split export and import | `plan_export(datasets, ...) -> Plan`, `write_export(plan, out)`, `import_export(zip, data_root)` |
 | `datasets/*` | native GT -> `iris-gt/1`, one converter per dataset; packed datasets list pages from `pack.json` (`_pack.PackConverter`) | `list_pages(raw)`, `convert(raw, id)`, optional `page_groups(raw)` |
 | `readers/*` | candidate readers | `describe() -> dict`, `read(image) -> Document` |
+| `preflight` | start-up check of the `eval/*.py` wrappers (E19), **standard library only**: are the packages installed for the running Python | `require(script_file, *modules)` (prints the Python in use and its pip install line, exits 4), `missing(modules)`, `install_command(...)`, `message(...)` |
 | `score`, `run_reader`, `prepare`, `private` | command-line entry points, run through the `eval/*.py` wrappers (own module path, no `PYTHONPATH`) | see eval/README.md; `collect_entries(datasets, private, split, private_category?, private_dir?)` |
 
 Results never contain document text, only IDs and numbers. Held-out pages need an explicit
@@ -132,3 +133,8 @@ WO-004 guesses; `private_root(private_dir=None)` takes the `--private-dir` folde
 `require_private_root()` makes a missing folder an error; `collect_entries(..., private_dir=None)`
 and `plan_export(..., private_dir=None)` pass the folder to `load_private(root=)`; new wrappers
 `eval/private.py`, `eval/prepare.py`, `eval/run_reader.py`, `eval/score.py` (E18).
+
+Contract changes in WO-006 (additive): new module `iris_eval.preflight`; the wrappers
+`eval/prepare.py`, `private.py`, `run_reader.py`, `score.py` and `export_dev.py` check their
+packages at start-up and exit with 4 and a message when one is missing (E19); no `eval/*.py` script
+has a `#!` line.

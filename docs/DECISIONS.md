@@ -329,3 +329,34 @@ only all-line keeps copies of one table out of both splits (E6, E9).
 **Why.** `py -m iris_eval.private ...` failed on the owner's PC (`No module named 'iris_eval'`)
 because the module path was not set in his terminal; the owner should not need a `set`,
 `setx` or `$env:` step for any documented command.
+
+## WO-006 decisions (coding agent, 12 Dec 2026; for orchestrator review)
+
+### E19: The eval scripts run in the Python that starts them, and say when it lacks a package
+**Rule.**
+- No `eval/*.py` script has a `#!` line. They are run as `py eval\<script>.py` on Windows and
+  `python3 eval/<script>.py` elsewhere, never as executables, so `py` uses the same default
+  Python as `py -m pip`. A test fails if a `#!` line comes back.
+- Each wrapper that needs third-party packages calls `iris_eval.preflight.require(...)` before it
+  imports the harness, with the packages it needs: `private.py`, `run_reader.py` and `score.py`
+  rapidfuzz, apted and Pillow (what their harness modules import when they load); `prepare.py`
+  rapidfuzz, apted and pyarrow; `export_dev.py` rapidfuzz, apted, Pillow and pyarrow. If one is
+  missing it prints the script, the missing packages, the Python in use (`sys.executable` and
+  version) and `"<sys.executable>" -m pip install -r <requirements.txt>` (relative to the
+  current folder when the file lies under it, so `research\eval\requirements.txt` from the
+  repository root; absolute otherwise; on Windows a hint to put `&` in front in PowerShell), and
+  exits with code 4. No traceback.
+- pyarrow is checked by `prepare.py` and `export_dev.py` only (orchestrator, WO-006 review): both
+  prepare fetched datasets, CORD v2 included, and without the check a missing pyarrow would fail
+  mid-run without the message. It is still imported only by the CORD v2 converter (E12); the check
+  does not import it. `fetch_pack.py` and `download.py` stay standard library only and have no
+  check.
+- `iris_eval.preflight` is standard library only and checks presence with
+  `importlib.util.find_spec`; it imports nothing it checks.
+**Why.** On the owner's PC, `py -m pip install -r research\eval\requirements.txt` installed into
+Python 3.14 while `py eval\private.py` failed with `No module named 'PIL'`: the `py` launcher
+follows `#!/usr/bin/env python3` and runs whichever `python3` is first on PATH (often another
+interpreter, such as the Microsoft Store alias), whereas `py -m pip` ignores the line. Without the
+line both use the launcher's default. The check makes any remaining mismatch self-explaining.
+Exit code 4 is new and distinct from 1 (usage), 2 (manifest or private folder) and 3 (some
+datasets failed).

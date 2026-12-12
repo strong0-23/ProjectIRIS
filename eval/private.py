@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Your own photos (OCR_PRIVATE_DATA, O7): split status, seen list, SplitLah conversion.
 
     py eval/private.py status --private-dir D:/IRIS-private
@@ -17,6 +16,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "research" / "eval"))
+
+from iris_eval.preflight import require  # noqa: E402 - standard library only
+
+require(__file__, "rapidfuzz", "apted", "PIL")  # before the harness: names the Python in use and the install line
 
 from iris_eval.private import main  # noqa: E402
 

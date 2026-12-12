@@ -1,0 +1,621 @@
+{
+ "schema": "iris-lock/1",
+ "dataset": "tabrecset",
+ "complete": true,
+ "sources": {
+  "archive": {
+   "figshare_article": 20647788,
+   "figshare_version": 9,
+   "figshare_file_id": 40332520,
+   "file_name": "TabRecSet (CurveTabSet).zip",
+   "bytes": 3412457623,
+   "md5": "048fd48511a4989c2b0da3627237fc38",
+   "url": "https://ndownloader.figshare.com/files/40332520",
+   "etag": "\"645d1730f934b3fbc0d9e2fa7b9b5569-17\"",
+   "last_modified": "Fri, 06 Nov 2026 10:15:56 GMT",
+   "access": "range"
+  }
+ },
+ "files": {
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/0smalhpl.json": {
+   "bytes": 5645,
+   "sha256": "406a5164847271290763c422b3ddc72282c1577e1a3207dfed7b6f333958b29b"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/108hltlf.json": {
+   "bytes": 55209,
+   "sha256": "4245e1a942b7cae13746508ae24a8b46fb12b61f03f49e4bc3d9341a0f3d8298"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/1227128838.json": {
+   "bytes": 18539,
+   "sha256": "644b071324e8384d4bad6e5276a4e68f24f728b30e675b2974ae6888db38a7fd"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/172688330.json": {
+   "bytes": 8277,
+   "sha256": "c77dc12eaeea806b9e61b6fcca1d03b421b87ba0804d81cbf3ea7a3d50ad5de7"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/23_01fecab3a44142549f83d64772267d9e_segR__tR_.json": {
+   "bytes": 9809,
+   "sha256": "94c5f6a3a1e5399c7f5c3c33278979e64b040ac674ee5c5f2a0eab4222eae68e"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/2829642143.json": {
+   "bytes": 34320,
+   "sha256": "0fb8c30fc9f661b7a8353d51419ea81b5694da2cdc8805b0a8a645956cb28c73"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/2991399500.json": {
+   "bytes": 43029,
+   "sha256": "4c6cf6ff5dbeef3fcbdeaaedb96621fe129094fedccc52d837fbe67deefe1e41"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/3283824722.json": {
+   "bytes": 50548,
+   "sha256": "1c5f05508ce19402dad39a8b4e54532003519618cf3b8cd7c90f5cd17886d032"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/3284665334.json": {
+   "bytes": 7572,
+   "sha256": "918f8150c23bb89fb0f5d6d247ac6b93593d9ef0683caf9ba477513d7c28c9d4"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/3325695184.json": {
+   "bytes": 33122,
+   "sha256": "aee666416236524dbdeca8d2955e2becdd3b9fcc1b2ac7ae626439d5cdb06285"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/3709741172.json": {
+   "bytes": 13781,
+   "sha256": "77d61fff601624ddaa565f0d19ddbf14018c24a4275150e5b2002f6816eb27bf"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/3901721124_2.json": {
+   "bytes": 84072,
+   "sha256": "cafd8ba0623a086b78580611715c177278aef7f6714ce9dba456795d890b3271"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/4364828129_2.json": {
+   "bytes": 15986,
+   "sha256": "7a42c87a4dd25894f2947ca2e9217598b92f9e79e648deb1d8bb7e3c55c0895c"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/463511985.json": {
+   "bytes": 15374,
+   "sha256": "ed6ab0b766bbf48950950f115a327e25cd41b8880fc55f51136ef29515640669"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/4904031524_2.json": {
+   "bytes": 37918,
+   "sha256": "1dce68dc565ef4753d62574d9bb6e9bf62b150e92c8545057146a55a9e6afa10"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/5069928115.json": {
+   "bytes": 16427,
+   "sha256": "f17784b348ed7fa8439e5c31a23df7e9a36958842cd1464d2a099a3bad302d58"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/5joazjwf.json": {
+   "bytes": 63029,
+   "sha256": "dfab779e28cd2ecff347c027bd5c66f75f09b81633c29dea00935293b046eed3"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/6034487425.json": {
+   "bytes": 75343,
+   "sha256": "94c0da88710bcb9246e05d65e9d295ff0549e9524e2b5ad2effb9c094d049611"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/616109157.json": {
+   "bytes": 132748,
+   "sha256": "40698c1a2f3708fa13c389d75a7a7c44da9b7d0498e7d2b6a4aba37eb32a94d4"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/6166345845.json": {
+   "bytes": 51514,
+   "sha256": "bd0ed3284ce2e267f9ce17e5a1813a907b5b079c58d2cb2ea05bb46f92a0e41e"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/6201791476.json": {
+   "bytes": 19398,
+   "sha256": "266cc39835ccf9ae5e36b5e3bcb6fc68da500b703cdfff9f21855a2f495eae6b"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/6226239249.json": {
+   "bytes": 23630,
+   "sha256": "531e0767edc01de4707ddf7bc62fcc2187c0f78e8d94e9c34643e00d0e7a12d0"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/6378657415.json": {
+   "bytes": 40672,
+   "sha256": "0728bdd4063fd0c8053a86df637b6d4b928b5e6a1eb1b81bf53d58d2b961166f"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/6677181705.json": {
+   "bytes": 8738,
+   "sha256": "fd4a0b0b152393a1b995763bb52102a2137f13435d82ae24aa4afb0fafeb1491"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/7183761970.json": {
+   "bytes": 47497,
+   "sha256": "a1d9075ca0942a010897ff4d3e8e61c93a53a7a93fd28b240268d1b543ed2c75"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/721632530.json": {
+   "bytes": 15029,
+   "sha256": "84962466a565b6e504c55e02ce94766387c90ce2145370a8e469e50dff8921cd"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/7588610328.json": {
+   "bytes": 77557,
+   "sha256": "331b715b0174964ec926da6b1d8524cb6cb04cc834f9b46c7ca06834ba70712e"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/7860367112.json": {
+   "bytes": 31526,
+   "sha256": "ba6ae50ebce21aeb89cbfebfeb03c34d39a5b643cf3adb4f7b6a88983fdfdfa3"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/7974711746.json": {
+   "bytes": 40548,
+   "sha256": "103e601f8f1bcd6187773047662538efd0d3ed30e84a0743a43acef4aa0e758e"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/830480838.json": {
+   "bytes": 16024,
+   "sha256": "24b970021814ba957b7453ad52971e5d295e2afe15d2d6fc076b2b3c783fcc82"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/833579786.json": {
+   "bytes": 16461,
+   "sha256": "86e96954620f37fdcd1efc3c2a2c43b237bade80a4b59eb9e8ab80b0a332dd31"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/8380740484_2.json": {
+   "bytes": 24340,
+   "sha256": "ae953209ae6bccca2f2d52652ac1557b5fb2a3ba8153d4fa77dd7ffe5b778d44"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/838317119.json": {
+   "bytes": 10382,
+   "sha256": "ded88d0bc3c2afbb37b737edd1df0e8f3cbbbf95ec4fd2d315ae7b50a383c5bd"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/8902277716.json": {
+   "bytes": 28947,
+   "sha256": "66fccef0bfab65707a7d59c4867357086bfc1833d3500a80d0aec8c2d48a511d"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/9152290784.json": {
+   "bytes": 9402,
+   "sha256": "55aa373ac93b637606d4731ec4d66743469bcf261ccdad817c1a4145d843692d"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/9435061450.json": {
+   "bytes": 51959,
+   "sha256": "4c1969b9be10aa43a2d54bc8be8fb10f0fa48a6fe65cac4ac3639eed9b6a4074"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/9596677584.json": {
+   "bytes": 48601,
+   "sha256": "0ad81cd8912332f323384fc70ee9052be6279e6e06b4060b3968c5dcbb8abb57"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/9927333510.json": {
+   "bytes": 46371,
+   "sha256": "5da91247c9530946b1671127519f0dbaaf981bf5476e2dedfe9b79613508ec6c"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000000143_4.json": {
+   "bytes": 13784,
+   "sha256": "e1c6a115680326036312e7fd5742d8b8e0e78cc0c6bd522695926910e52e2d26"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000000371_7.json": {
+   "bytes": 4179,
+   "sha256": "1631c3b04a0a8a363187ab4e26ee9189c48b0e0b23dd8aa359a6b4a878877120"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000002308_5.json": {
+   "bytes": 4989,
+   "sha256": "c0382168beb50971d3c1f1c3e202730763d744e1c5165e6eaba2136b133ba13c"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000002314_7.json": {
+   "bytes": 43577,
+   "sha256": "2fb71f959bc9f338d33959aa4882d12efc5920a404c92860cb25a9415e94d0c5"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000002839_5.json": {
+   "bytes": 25721,
+   "sha256": "8e03820f32a31db77ab0786d21c0256cc3d1437a924d7438003128fb0850781e"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000002949_7.json": {
+   "bytes": 28041,
+   "sha256": "100a58513e3743f373685ccfa07edf0ea13daca3535e0a00c4e9bbed7c301813"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000003538_7.json": {
+   "bytes": 27093,
+   "sha256": "ec2c688c205f471f1dd335d3abaa2fdc76e5f67d48797d6ed508e57e1366b740"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000004640_7.json": {
+   "bytes": 14268,
+   "sha256": "6cc243ede74ee368b99f5af006a81c85dc26fd46e277c33f2d50e78f31a78bf9"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000005461_5.json": {
+   "bytes": 23961,
+   "sha256": "152a09365de53dead3958045b2573c4b823e3ee323c786dcfe55c01dd8649cb9"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000007097_5.json": {
+   "bytes": 22199,
+   "sha256": "b507a01076c7a5bfc7d1a6e1eb4c645986d920fa5702f9de6ebdedf6750235c1"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000010206_6.json": {
+   "bytes": 24425,
+   "sha256": "9b3d423ee46e301ae615c26aeffa60a9c81926c2f225a80cb0cba484ca60d81f"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000011925_5.json": {
+   "bytes": 17193,
+   "sha256": "701f7363f527d71ca79d31e9cebde8868268fb2366367b9b2ed343954b9406e1"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000012001_5.json": {
+   "bytes": 38143,
+   "sha256": "8614ea16fd2fbf7856e14af2792cb666013da2c805f36b2ebd5908eb50ae9642"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000012226_5.json": {
+   "bytes": 33926,
+   "sha256": "b2479bd45783ec147c8529ddc27087260aef9f88f51165e4554e8aa9ed6b1161"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000012324_5.json": {
+   "bytes": 18402,
+   "sha256": "bce714c186e4b707f372a6a55e20f3afa0b63ed9c413841a5687018fb6bdb2f0"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000013074_6.json": {
+   "bytes": 29721,
+   "sha256": "4700337e7863b147024c43e0e2fca97ae1fb458cb6b462f174f97ff1d2fea931"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000013675_7.json": {
+   "bytes": 51054,
+   "sha256": "9364c59c7ae107d10b34d89f4360a866e9a244aca02d98b7717862c7cfea6345"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000015041_7.json": {
+   "bytes": 4067,
+   "sha256": "91c850031135fb458dde0c535efbbd709da5443bb10248e0f05fe08aef45fe69"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000016818_7.json": {
+   "bytes": 28698,
+   "sha256": "842c5b541eb1e7e75897e96d74fe9b638ee257ed69c21d7cf746a7387838265a"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000019972_5.json": {
+   "bytes": 24593,
+   "sha256": "a36fac889ca46b2af97d5524607ad243443ce696036d5ca0d1f7320f32785e4f"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000025344_4.json": {
+   "bytes": 10021,
+   "sha256": "5c5d4d5933e56f7ccb12ad88f8c906644463d87290cebbe967b9ae3b7f52377d"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000025352_4.json": {
+   "bytes": 13982,
+   "sha256": "60ac46d604dbe14d4eeeb6c737566f987ba8244bde13329ea39bc0985b58b763"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000035027_5.json": {
+   "bytes": 34739,
+   "sha256": "0b40d9dcaebabe856e72e63a49e5d6448155dace385234f8908c0df5ae90e57b"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000035705_5.json": {
+   "bytes": 21760,
+   "sha256": "e9d83c19a4553e50a7ae806ece449e983ef7ea09920b0307f5d28907dfe07785"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000037747_6.json": {
+   "bytes": 60948,
+   "sha256": "c9cb30765f0efd9df22507075fcf50dcfd9ced646bd7315753afebbb76ee0619"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000041018_5.json": {
+   "bytes": 13367,
+   "sha256": "f1d53ad63cad629965c260648a00f396da9744eace5ef682bc50a79f54273ae7"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000042976_5.json": {
+   "bytes": 16064,
+   "sha256": "0e6cfe51cd7d7df884d5d6623950afac068b680b73565b584759ab20e8855915"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000044776_7.json": {
+   "bytes": 68770,
+   "sha256": "ee922873a19a67d56440a26045d1e160721b1a4ad48250a56461a125beddf366"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000045860_6.json": {
+   "bytes": 30915,
+   "sha256": "bada73aee76f6f7d9a321939f98d2cc0f0500c5d65cc72cf88135221d880eb49"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000049386_7.json": {
+   "bytes": 22144,
+   "sha256": "d2c51a7dd5654c9f419c3c7e245670dfd9c00955a2fff625d55ff79240319248"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000054761_6.json": {
+   "bytes": 24032,
+   "sha256": "82bb6808d4f2ef2c85cc5d144bc42383048f6052200551916d6307a807c4fb38"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_100000060926_6.json": {
+   "bytes": 19592,
+   "sha256": "0d3385b7497c8cf80e181cca0cd13c6099a4d0c93494bac78762fb5f3c973d17"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/ia_5000004878_6.json": {
+   "bytes": 42392,
+   "sha256": "5ea6cad8b2ecd615e938b98e5fc63e33445d6747d928c14fa884f5ad0b82c3fb"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/table_spider_00354.json": {
+   "bytes": 15777,
+   "sha256": "c0b3702c8b859086ad6c7a34b95af27d7dd784228e07f76ae6f3fbf7d38d19d0"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/table_spider_00396.json": {
+   "bytes": 4971,
+   "sha256": "4fa682f04137daf47cd1affa88323a61f8020414a43570185d267ee547ebc311"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/table_spider_00411.json": {
+   "bytes": 14016,
+   "sha256": "4a2ae1e01df8341fdb8df29ffe47a255a3046778c60b271eb7b550aaff38a49c"
+  },
+  "archive/TabRecSet (CurveTabSet)/TSR_TCR_annotation/english/u6n3n5zp.json": {
+   "bytes": 50261,
+   "sha256": "36e42c5c4b980388ff72f13d8aaed91457ef0f700a831bb0959872d11e2cf889"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/0smalhpl.jpg": {
+   "bytes": 430136,
+   "sha256": "99d7207fe9630cc1909620eebc4a8e82b9384c11592bf348cbeedb8af26bff36"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/108hltlf.jpg": {
+   "bytes": 93562,
+   "sha256": "ac14d83d76dc601935474fe78a4d4e176fc95179a87361bda06acfa912dd5fd5"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/1227128838.jpg": {
+   "bytes": 125035,
+   "sha256": "7af66cfd1d5050eee211f957bb4d67c0cadd37173c155ca79aa7e447b83ee0e5"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/172688330.jpg": {
+   "bytes": 100923,
+   "sha256": "243adc26727b586268b880ff993251451dd88a583349a210a1f98fc3a58599c3"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/23_01fecab3a44142549f83d64772267d9e_segR__tR_.jpg": {
+   "bytes": 31438,
+   "sha256": "9262bcc1eae97de2da9cfd777a546171a840a3cee9e6f2f083aa906ec1064812"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/2829642143.jpg": {
+   "bytes": 98664,
+   "sha256": "22e657f97104e3a896613ec5686d50983371d69b3d84a2190224c89df8d38f3c"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/2991399500.jpg": {
+   "bytes": 34054,
+   "sha256": "32380ebc6c23043283276c66ceb40b428c10a6d188ac7a48d8af942edb5b9a5e"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/3283824722.jpg": {
+   "bytes": 69055,
+   "sha256": "a5172fb73d34288d438a7b760a509b0ece89e3112c20d0506c2de8522ce4fa7b"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/3284665334.jpg": {
+   "bytes": 133434,
+   "sha256": "646d343fe8009ad7e776d2759339ee07a0f769f4e2a482060dcae0001613e3e0"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/3325695184.jpg": {
+   "bytes": 118533,
+   "sha256": "10932919b1df2a62a95b5e820e9d2eaaf681b778c0ac4a7b9ee6b5b49b59ed26"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/3709741172.jpg": {
+   "bytes": 75279,
+   "sha256": "3303089cf85f9c4245b851e33aeb44113cb7280a6423da523a7b5cefa04b6cb3"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/3901721124_2.jpg": {
+   "bytes": 89430,
+   "sha256": "332f27f60fe47bbb48abc67ddfd80e4a07e36c0a3df4c60b3740d6a9812ccf23"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/4364828129_2.jpg": {
+   "bytes": 95950,
+   "sha256": "3d026cf4fb4f5582f2810f88ef940a6d68de75ec45d335e572ca8f55a097d966"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/463511985.jpg": {
+   "bytes": 82503,
+   "sha256": "eee37d93f25d007352d44a44f0ae247d945da97dd544f742aafd72be7a3dacf8"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/4904031524_2.jpg": {
+   "bytes": 118473,
+   "sha256": "7ba8518139c569b4765cfa85533495a596da380693e17ca7297e4be42589f91e"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/5069928115.jpg": {
+   "bytes": 82404,
+   "sha256": "8f8f6d4fe8bacd7cb66abf39f42b2cf5a730b921f76be2c2878fd320b4c24429"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/5joazjwf.jpg": {
+   "bytes": 79637,
+   "sha256": "60141c5905aab50ff9167d589c9dc4a71c1b46fcc0b316cd04b0f52292390778"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/6034487425.jpg": {
+   "bytes": 2142949,
+   "sha256": "eef812f027abff90f5954450dcfe31756283145b314989c3f067adc4572e0036"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/616109157.jpg": {
+   "bytes": 53002,
+   "sha256": "1e28184fcf649d70fe234899bf02f5ab56379148ea338bd3147dc69608b6abd0"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/6166345845.jpg": {
+   "bytes": 104150,
+   "sha256": "17a000349495723bf9326ac536612a60006b3b3efb228aa213ea963e840f6253"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/6201791476.jpg": {
+   "bytes": 25160,
+   "sha256": "5a5df194ab29d3469bee6dcc2e9792dc1f6d234b003f80c7111d8fd7f1f34b9d"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/6226239249.jpg": {
+   "bytes": 127827,
+   "sha256": "24d5ee03f3501367a678060baaf376154da4c0dc90afd962e4a266acd45c7acd"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/6378657415.jpg": {
+   "bytes": 133819,
+   "sha256": "84dec6c633f358508f10ce3cccfc3cbfac1b75c023ffb433a78ed73647cd1d1f"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/6677181705.jpg": {
+   "bytes": 315105,
+   "sha256": "3ad7adf7a10faa9ec4929750006e19edf9ee47afcc3e325aeb9d43b19116a4e3"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/7183761970.jpg": {
+   "bytes": 107492,
+   "sha256": "103aeac9b581f7be9b8ad5aa965897d77bdc9874b52709ce18d31325eeb13ecf"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/721632530.jpg": {
+   "bytes": 108134,
+   "sha256": "d1a3e255a64b0a0f77b3ef440f2f218404a827438d6c41122eb26f1490062281"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/7588610328.jpg": {
+   "bytes": 2640072,
+   "sha256": "8365da2c9ba31a8d55ab39df8099f59a38d8932f8c2066292f5f08fad1de371c"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/7860367112.jpg": {
+   "bytes": 154467,
+   "sha256": "94e46cb978d57744e1bf1fa2017fb8cf8756bbfa709d5e5a08adfe5ca629b6d5"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/7974711746.jpg": {
+   "bytes": 47340,
+   "sha256": "86ba068f92996213e74c734d429aee0c0027f096332a4e02b4c3a4e0645e402d"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/830480838.jpg": {
+   "bytes": 46097,
+   "sha256": "6a4608bae66dde617fc79a14070309b65a5e6ed70300b38962a3c027bfd2bc18"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/833579786.jpg": {
+   "bytes": 62615,
+   "sha256": "5a756343becdc2a14ebff4c046feef5fe2d9c0ca37ec8697a2a21508519cc421"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/8380740484_2.jpg": {
+   "bytes": 43739,
+   "sha256": "393ba1e82c8b319856d4db437081dd53a51121e2de6f18410cc2681d5719da7d"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/838317119.jpg": {
+   "bytes": 56549,
+   "sha256": "29f618372ee329d5bbee667b4b9669866ae227314e612f59a4d16a9809bee321"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/8902277716.jpg": {
+   "bytes": 291844,
+   "sha256": "d3d162313891c7a5a75437f9ceef1297d6b2bce7c61cf51a60bdbd063a37c526"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/9152290784.jpg": {
+   "bytes": 171087,
+   "sha256": "5e9f18865a3e5abff915713e3c07e2bca9cc6ef27239397e91c22fff1298b2f0"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/9435061450.jpg": {
+   "bytes": 115540,
+   "sha256": "4a35423ccc7847f78073f3b2e31789653d8aa38cb24359bee17d29e8de67514f"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/9596677584.jpg": {
+   "bytes": 72292,
+   "sha256": "777203ec84dd32b259bd46d0cd28d800d14cabe738c67b1a459aa8fb3db421a0"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/9927333510.jpg": {
+   "bytes": 675460,
+   "sha256": "2b78bef1e66c0e1112ff9c42c95c0ab3633a67fa912e2338504f766a9a167bf3"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000000143_4.jpg": {
+   "bytes": 129380,
+   "sha256": "6a8ef20b5ad6fa71456945d1ba14d9ffacc6463bc8b4e5a729ee71be55534a4d"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000000371_7.jpg": {
+   "bytes": 41152,
+   "sha256": "f1d0b20616718a3a3cb58c1ca4069357340d19c39568cd6ce3be0e0dbd615af0"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000002308_5.jpg": {
+   "bytes": 39623,
+   "sha256": "d719d1d9a2431420a8e7267a7c3dbe671d9be3ad6990c2a8fe0d43aa53493db1"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000002314_7.jpg": {
+   "bytes": 114685,
+   "sha256": "a71b4230cd98d4f5cbfba80d68552caebae69d610f88bb2dbd349d169eff6cfb"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000002839_5.jpg": {
+   "bytes": 87316,
+   "sha256": "b8bcf27bb1fd76f2951ffa53776fd33b61cbe962009c0e710d7af03705c43622"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000002949_7.jpg": {
+   "bytes": 154484,
+   "sha256": "4385c0f564f3b001c4066704de2eb65b00571f0ea219019ebd9ec0f8ef8f7ed5"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000003538_7.jpg": {
+   "bytes": 162415,
+   "sha256": "930929a8d3266dacc758ec74363c9569d890a068df6cfa8e4a58f547ae558ee3"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000004640_7.jpg": {
+   "bytes": 75167,
+   "sha256": "3cf2e2fc0a67b915b4250dc21d6dc92f06974fdba3a9e0c0b43d741a36b0b577"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000005461_5.jpg": {
+   "bytes": 45319,
+   "sha256": "6153560cfa0f091c50e03fe902ad4de6952563ed3626855b1f894937a2c1d098"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000007097_5.jpg": {
+   "bytes": 95635,
+   "sha256": "4b2f6eb183c34e5c8a66c9994c0192c295816d01ddbb8015df562211f49ea340"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000010206_6.jpg": {
+   "bytes": 70259,
+   "sha256": "aec6e900e0c726c11802aa69799e362b098db49a7d8e8711139365733792f1b7"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000011925_5.jpg": {
+   "bytes": 84663,
+   "sha256": "2c40710a198e4ae8314f67177813a6ff18ad9de63115064a6e16ce7c8d188245"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000012001_5.jpg": {
+   "bytes": 69378,
+   "sha256": "8e9e33bcd740e89bcb1c381c1db01c2afc0804b2384b21b981e2b7d358675aa1"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000012226_5.jpg": {
+   "bytes": 160581,
+   "sha256": "43f0f196b512b71c5d95e88fc21c9e405e0ad62513dd17f354d9ded85e9f6157"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000012324_5.jpg": {
+   "bytes": 39856,
+   "sha256": "f6aff591eb2e00b78d72b5336b31109d771dc30b7f1e6f8cab7b16d1c8b578e0"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000013074_6.jpg": {
+   "bytes": 77593,
+   "sha256": "9e9c96f82673a9fbbb34a7120c7d52bd612a2f2e01191e1423e7e970209214b8"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000013675_7.jpg": {
+   "bytes": 202532,
+   "sha256": "b22117fd0baf181dd28714aeffa083fcd1958ee47b3659a5e6fe0403bed4045f"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000015041_7.jpg": {
+   "bytes": 81831,
+   "sha256": "5db7edbebfe1b2d01e1abb44c2ec9c309437ab7dacf4a8e656b47d4a8cd299ce"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000016818_7.jpg": {
+   "bytes": 104994,
+   "sha256": "78808d7947ee1f19720d14f29ae1f404ed3b6a6cc23f83dd58c184fce867c143"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000019972_5.jpg": {
+   "bytes": 75206,
+   "sha256": "d1c6c1ba6bc0fcd555418ba2dbde08b1a6ce81dc2aa822a0e6d202427a9cdf9b"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000025344_4.jpg": {
+   "bytes": 111630,
+   "sha256": "d87b10d0691c1fb52f142e15acc8ed7f0502bf0eff3f01b9ad2f88b4779a5a6b"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000025352_4.jpg": {
+   "bytes": 151776,
+   "sha256": "f00653d3f2b7957b8d9228f645a8bebef7eef2a01bb856365623726b7479f4c7"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000035027_5.jpg": {
+   "bytes": 83616,
+   "sha256": "6484a67c0a1d729aad4dadaaf31b3f666b49ece83938a20289a985e9dba18be2"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000035705_5.jpg": {
+   "bytes": 136484,
+   "sha256": "e0144ff44dd720c8a88ddcbcbca11e8e353700032025c921a28dbc5b71c4a5f6"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000037747_6.jpg": {
+   "bytes": 111359,
+   "sha256": "4b654db1581ae79112c01c8879adabacda80501c45dbf6ecb6fe388d35520665"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000041018_5.jpg": {
+   "bytes": 81719,
+   "sha256": "9a146a27feafa9d61ae95791a432d6b9a241f67ba65b9a0101d30b146929e4d8"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000042976_5.jpg": {
+   "bytes": 81331,
+   "sha256": "1d1400b8656fdb62ff0d97f8ddc6e858185b83ba4994d7f30d0dfae7b6908b20"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000044776_7.jpg": {
+   "bytes": 203115,
+   "sha256": "6a3cf26cbf9a6f539a8491d7cd85a69bd7317b811a608e8a422081c022be40d3"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000045860_6.jpg": {
+   "bytes": 174347,
+   "sha256": "de2adf03e61acb9b83c8fa5b171bc983789630b03649120fe0c05ab0fd8d0aa8"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000049386_7.jpg": {
+   "bytes": 165457,
+   "sha256": "5d1405a588e01afe57895a610f56321a96662ecf9510a41396712aef64549082"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000054761_6.jpg": {
+   "bytes": 140870,
+   "sha256": "6ec6ed35f4f34a03d493c4b61e48033554a3c802deb46ce7eb66f160ea1dd3f2"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_100000060926_6.jpg": {
+   "bytes": 128725,
+   "sha256": "858a9cd1ebd9c656d28ba5eff616148ac358bb861e06480990eee243421fe3b9"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/ia_5000004878_6.jpg": {
+   "bytes": 148505,
+   "sha256": "51ad41c43018380d77c4d3fe1619e377d7c5b5d170a001905fe563d7d59b7df6"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/table_spider_00354.jpg": {
+   "bytes": 112655,
+   "sha256": "4781f1c6016af3024f3fb43059ab136ed4cd951f1fe17204789fde2c73f5bb34"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/table_spider_00396.jpg": {
+   "bytes": 175089,
+   "sha256": "44d6a29035a3271e11e75d6d6b3bbefcaeab89bb8e69e79eab719103119ba2d5"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/table_spider_00411.jpg": {
+   "bytes": 45931,
+   "sha256": "1cb30c7885da06e8bb3a54d165dacf3bc820e1f707a5c03fed89dfa005657fdf"
+  },
+  "archive/TabRecSet (CurveTabSet)/image/english_all-line/u6n3n5zp.jpg": {
+   "bytes": 132052,
+   "sha256": "635cb04fd8eaeea30c3581b98be766a655034a6725af317ce75f57a869277823"
+  }
+ }
+}

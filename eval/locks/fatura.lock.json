@@ -1,0 +1,616 @@
+{
+ "schema": "iris-lock/1",
+ "dataset": "fatura",
+ "complete": true,
+ "sources": {
+  "archive": {
+   "url": "https://zenodo.org/api/records/10371464/files/FATURA2.zip/content",
+   "bytes": 690717658,
+   "etag": null,
+   "last_modified": null,
+   "access": "range"
+  }
+ },
+ "files": {
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template10_Instance2.json": {
+   "bytes": 2210,
+   "sha256": "d9f2984b387479bce9a0b5b894bb6876e4b47fdac57cc81346627722311e6297"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template13_Instance101.json": {
+   "bytes": 2396,
+   "sha256": "45a70c31287fc6912cb15e481d3a5c742e2866c21bec03dd5243dafa8f144c27"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template13_Instance141.json": {
+   "bytes": 2208,
+   "sha256": "428ada1ecda71805ea62477f9d130b6c06a78cc7e250a29868cf851bc351206e"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template13_Instance145.json": {
+   "bytes": 2376,
+   "sha256": "46b04763f09ad02ead96d2f2a0d82404dc5dcbb1827e40a44137b4a3cbc8c82b"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template13_Instance95.json": {
+   "bytes": 2168,
+   "sha256": "f7e382a936ee9e1f936b88d934b2da528ae6678459b6b014e8fc0da510b5b6ff"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template15_Instance76.json": {
+   "bytes": 1841,
+   "sha256": "48eb8a010ce8b03c2a1a645b9d28185424e2da1083b3e98ee07895d59f49e611"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template17_Instance170.json": {
+   "bytes": 2348,
+   "sha256": "be4548c249a7e3dd6ed37b902979da3dba2cd78d46599c001a3a890ba6a69ba8"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template17_Instance57.json": {
+   "bytes": 2311,
+   "sha256": "1330c8edcddf10f4615461403d3491958d9275a029ea2e0546a2b5b52d71b93f"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template18_Instance122.json": {
+   "bytes": 2104,
+   "sha256": "74cf0ef44ae9d217a5a6dc22a08efefc5f7ed0ccc2d4edb0264af5949b5f942c"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template18_Instance7.json": {
+   "bytes": 2028,
+   "sha256": "44cf32498820885ddc31d189474d9091a52c609101e7a25ab83e4892019f1a8d"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template19_Instance171.json": {
+   "bytes": 1662,
+   "sha256": "6b9d7fdd291cae306b0788a323259438df4c4f746b93d93e8fbeb27267457b0e"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template19_Instance99.json": {
+   "bytes": 1780,
+   "sha256": "0f45ac50423c6e267aaba2849b43f1a16777cd7fc75c860e7b71036145ba4f63"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template1_Instance0.json": {
+   "bytes": 3070,
+   "sha256": "8ef9cf312704fa44c33e2adb87f61154806d05fe187f8eaf476c3d98738a2fcc"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template1_Instance89.json": {
+   "bytes": 3114,
+   "sha256": "111b33443fd7d9b4133f80263effe42e2ab5da0e85a978900896cdd51dc46190"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template20_Instance114.json": {
+   "bytes": 1118,
+   "sha256": "5cde88a6e2096913ea9a2310cdb7135025ade01739076be66556b4e04f8c5cbf"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template20_Instance174.json": {
+   "bytes": 1052,
+   "sha256": "acc3cae349824e44784eee77b16762faab5b8506a23a7b5197a156ad5774507a"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template21_Instance89.json": {
+   "bytes": 2043,
+   "sha256": "ef4359aa3256cd212ea17d427c31c1c1c453f6cab802ff0e5edbf2c800056364"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template22_Instance125.json": {
+   "bytes": 1739,
+   "sha256": "96699ef75cdf9deeda551ecbd83d22659db114ae29d4dc417700ecbd5cb70d91"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template23_Instance164.json": {
+   "bytes": 1810,
+   "sha256": "c3273bf44616d4518d267fd0f543b7916c238110a4fb860d5568c45255bd6419"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template23_Instance23.json": {
+   "bytes": 1814,
+   "sha256": "9c145692c4d3d225eacc9cbd20a2899401ce584e3b0869e8a7d680ca8579c0c3"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template24_Instance107.json": {
+   "bytes": 1836,
+   "sha256": "5354376258f0e47289e11e13d075ed398eb7aeb8b523e9a81a766f7e87d5c211"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template24_Instance36.json": {
+   "bytes": 1963,
+   "sha256": "2ab2f9ae0cb1d8d405ccffe46044a190efda61fb54309efe3e316e1813cad6a7"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template25_Instance74.json": {
+   "bytes": 2405,
+   "sha256": "9fabd7c67d6cdd6e3f4307b24ad579b2d1d2afd7e7004aa41156f563c4b95b23"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template26_Instance199.json": {
+   "bytes": 1752,
+   "sha256": "1e81dd516a0b7dc942fe8ba6d47cf6807d7c168124247d242a7ca98f34f9582e"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template28_Instance74.json": {
+   "bytes": 1804,
+   "sha256": "4f392b0ea4d792e98adc857d6d7c2b6c0ffcbd68bffeffa8a8ade0fb96254199"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template29_Instance154.json": {
+   "bytes": 2599,
+   "sha256": "e81606dcf0792b1be935249303c5f773ff2505eefdd84a9eed04b302808c6e3e"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template29_Instance162.json": {
+   "bytes": 2565,
+   "sha256": "19824d823472f58374ad51460840c9e455d86118181a43ad9c721d721ba36bc8"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template29_Instance170.json": {
+   "bytes": 2571,
+   "sha256": "52220cf14bdf56b8cb22df0ce80a2f056ad050ca8ed7f506c8181f9ff60b525d"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template29_Instance87.json": {
+   "bytes": 2651,
+   "sha256": "46895594d0b32362d20a6b812f1b70f238a9a4d6831c13f66f062326a2275b18"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template2_Instance135.json": {
+   "bytes": 1830,
+   "sha256": "6589eee95247c21a5ccbbb976d3e0184e1e7b9f0e9af929b8ae23b3115c613e6"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template30_Instance124.json": {
+   "bytes": 1828,
+   "sha256": "35631d48f6a4e24bc7eb617400e114a03b9e60f9c549c5ccb18697c7922dfa50"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template30_Instance90.json": {
+   "bytes": 1658,
+   "sha256": "26a99fd14c11a10def4b41ecea282814297371fe4de53a1a3699f9480aca57e3"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template31_Instance64.json": {
+   "bytes": 1706,
+   "sha256": "919fc7d45a2cd113645383396e0cd714aee1c7f6a217da16bf9d40a6f593e1ed"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template32_Instance136.json": {
+   "bytes": 1859,
+   "sha256": "2c6ebe023c310881bb3536854f286cc8d03cdc48006f706fc722d5a88b3e34fd"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template32_Instance75.json": {
+   "bytes": 1808,
+   "sha256": "48d1a1e962163e6562f1b7cb52d850013b7fc0c87ebc03ea6815d9dcce9bdd3b"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template33_Instance12.json": {
+   "bytes": 2023,
+   "sha256": "6f4187e4d9f9cbef432d719402928cdfce208380efca8c2a794104aafb266f2c"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template34_Instance196.json": {
+   "bytes": 1820,
+   "sha256": "3fd778841c3b687fb69cae95aa5fe22edd54b2d6b5830a2f0812ebcc83a1eaa2"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template34_Instance30.json": {
+   "bytes": 1850,
+   "sha256": "47031b2f2df32a557310b7ce5518f2ac3530f295e3ee9beb957aff9a551ceef4"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template34_Instance74.json": {
+   "bytes": 1952,
+   "sha256": "3aa9862a14e95d44afc4f32b4b740daf5427f0c345dbec7e4ad5c69dce6f23e0"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template35_Instance77.json": {
+   "bytes": 2438,
+   "sha256": "248e71740e331048fe499f246953b8ee302994199c7ab792d518b70c5c85e25c"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template36_Instance178.json": {
+   "bytes": 1905,
+   "sha256": "04d08201c1cadf9ca3ac039c555bb0e7a8c595d64c2f4e7f2f4f8bff817ecb86"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template36_Instance186.json": {
+   "bytes": 2104,
+   "sha256": "8483fb25af6721dea9194b155f7a857fe181cbce48ce60da39826bc3b9030a54"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template38_Instance3.json": {
+   "bytes": 2271,
+   "sha256": "77ff25556430d7a41f472c58da7dfcf478f611b07bb1bdf449cecd18ba50b150"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template3_Instance129.json": {
+   "bytes": 2108,
+   "sha256": "c944cdcd61babd4a33384f3f76afdcdc3ba200bb5ee78468ec462ec3d3445564"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template3_Instance146.json": {
+   "bytes": 1984,
+   "sha256": "c437e4d57dd8eadc8d5c4621a4b54a4345e20903701e72c1f1fa4779ed00213a"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template40_Instance155.json": {
+   "bytes": 2095,
+   "sha256": "ff1f6ee4e3dd8db568421d681378eec8fc73c7c1b29fdddad74a177f158e416b"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template40_Instance20.json": {
+   "bytes": 2079,
+   "sha256": "cbfcc4546dd4f388b5f1e09250053d379555652c8dff2ad093d3f4ce63e5bfe2"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template41_Instance184.json": {
+   "bytes": 2298,
+   "sha256": "ce072fba2d66ae5edbec0c8816011bebe177e469c667a4b72dc7c27d67a0d1c7"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template42_Instance112.json": {
+   "bytes": 1756,
+   "sha256": "26683befe14b34218f8da57482093fcaa6208dbe8b870dab6133a2c8b4c80ab9"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template42_Instance162.json": {
+   "bytes": 1667,
+   "sha256": "cc27ad8dfe1908f79223c4f4b709077f6dae75a2b1e748b4a08c21460ca7de3c"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template42_Instance23.json": {
+   "bytes": 1833,
+   "sha256": "dccf7f28757b95970c3fee57c8749931d3f6a8cbe8f9be9e5df247844cb2f25d"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template42_Instance39.json": {
+   "bytes": 1807,
+   "sha256": "15a38d294b540faa1ed34f5053c9e934944ee2d9813fcce1ecb8f8ca64e153dc"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template42_Instance7.json": {
+   "bytes": 1814,
+   "sha256": "81dbf92bd8a09269591db42f2e3d59fdefa686f3a6f6945c63bf78a2a5e54be6"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template43_Instance139.json": {
+   "bytes": 2165,
+   "sha256": "76511eb54a86511fb4d67e0d9478c26201b8c1334a77f187b61949dc53ab037c"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template43_Instance50.json": {
+   "bytes": 2131,
+   "sha256": "505d4209819d1912701f15447dfb6aa4cadef4ea729e6b6a5ed69068959c1995"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template44_Instance14.json": {
+   "bytes": 1808,
+   "sha256": "5b845c4e5b2150bb5b8719a09694c6eb31511b0d4dbf7cdaebfa54ef2d6ace5e"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template44_Instance170.json": {
+   "bytes": 1840,
+   "sha256": "0322b2d70b0fa282bdd9fd598df435edc924d5d758db62de7bf714872aeb12f6"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template45_Instance168.json": {
+   "bytes": 2053,
+   "sha256": "af7da471df7ff40f19a455447f46f6b284598eefb3d00a714713bfbf94d16000"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template45_Instance43.json": {
+   "bytes": 2135,
+   "sha256": "46ea4195c0f8c4bc1509f8ec6d054acde8ae191f59426870203174909aeaa752"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template45_Instance53.json": {
+   "bytes": 2119,
+   "sha256": "f31dcf34740920c067d9e2d788c4b0c2aac87fdfcce53a47eb2dec4897f3d9ec"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template46_Instance169.json": {
+   "bytes": 2611,
+   "sha256": "e6c84b277aaa0107bddf53ec8d0570554c12f9e802b30565d6cf6e1481e763d3"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template48_Instance108.json": {
+   "bytes": 2544,
+   "sha256": "5565de7a49dba9d018c5e34a988ff1f900edd1be22346b98b08e1c809c9adccd"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template48_Instance168.json": {
+   "bytes": 2635,
+   "sha256": "4033d9a22bfd4d108dc0028aaa98ee7979190f00ea463f906cb57df2036d3b85"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template49_Instance124.json": {
+   "bytes": 2266,
+   "sha256": "dee3fd1ae86182fcaf627f108fdc4ec04a9fa80c7994c659eee68358b51cfc12"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template49_Instance65.json": {
+   "bytes": 2193,
+   "sha256": "4ea61b50aaff49d7fd10cf54cbe9de1f2d13f97ee39622f00246a00b4fa804e5"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template4_Instance31.json": {
+   "bytes": 1972,
+   "sha256": "00c159d57556b91dedbe4eda817f27a6e87ef7ff303c8695285a5a133344fac8"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template50_Instance165.json": {
+   "bytes": 3023,
+   "sha256": "bfcadf1eccc3eedce664647dc945bfd02fe3711f434e889e98d9e09a3ba912b1"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template50_Instance177.json": {
+   "bytes": 3393,
+   "sha256": "cea46f48b09e1d1a12ad6ec14f06e423736827290444246fb6af30e6bbb6d028"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template50_Instance59.json": {
+   "bytes": 3292,
+   "sha256": "2bd01ab6bf3b4187276fd8bcbbd0c01a7a4a8701b3c3064f37046810fa4cae97"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template5_Instance104.json": {
+   "bytes": 2271,
+   "sha256": "9401c9539b7ea872fe347b3283ac887918c2ac2af5736a9c6396dae0856335c4"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template5_Instance110.json": {
+   "bytes": 2179,
+   "sha256": "900c7d55a0016b5d3f4f7d8847f79158e80f37122153714663ed7daa67adae43"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template6_Instance170.json": {
+   "bytes": 1872,
+   "sha256": "1b76a67f04db8eef32a66ba2d3de1869819aca14d3d38763ba3dd9c3ccc69f72"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template7_Instance146.json": {
+   "bytes": 1763,
+   "sha256": "ad9699d31121334013032653b127ca658cddd7e860f2b0051b3a8fb7bb51b974"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template8_Instance27.json": {
+   "bytes": 3336,
+   "sha256": "d9e13b5065177b3db3f9efe4c59c42e5523c6f35c56fcf4987b5feff208b145d"
+  },
+  "archive/invoices_dataset_final/Annotations/Original_Format/Template9_Instance105.json": {
+   "bytes": 1830,
+   "sha256": "7527292522061d926f1778a8c304dce712133d9db3a5572633f1127f46fae2e9"
+  },
+  "archive/invoices_dataset_final/images/Template10_Instance2.jpg": {
+   "bytes": 36060,
+   "sha256": "2b449375038d760bffeabdb301590f7faa6245153ec98340c65af5d34909c87e"
+  },
+  "archive/invoices_dataset_final/images/Template13_Instance101.jpg": {
+   "bytes": 51321,
+   "sha256": "97729a845df62cdc01979741d8253b3cd76e1a30201a9c46d817be01c5ec204f"
+  },
+  "archive/invoices_dataset_final/images/Template13_Instance141.jpg": {
+   "bytes": 48334,
+   "sha256": "75b7e6468c1d53aa269b51a8cb72eb6196cdd814ad6371ac735ce062198dda89"
+  },
+  "archive/invoices_dataset_final/images/Template13_Instance145.jpg": {
+   "bytes": 48049,
+   "sha256": "18bc836c325a136340dcc92459adb734beee5db8a13671622701e27ecc199224"
+  },
+  "archive/invoices_dataset_final/images/Template13_Instance95.jpg": {
+   "bytes": 49481,
+   "sha256": "2703b9c13c8f4eee8eb5658594644f14c122ea0276cc6562f455cb9fd420e71a"
+  },
+  "archive/invoices_dataset_final/images/Template15_Instance76.jpg": {
+   "bytes": 37655,
+   "sha256": "dbc68ded68944854c0ea94ef1198696fc0a3887f82e6adbfc92122a2e6d085f8"
+  },
+  "archive/invoices_dataset_final/images/Template17_Instance170.jpg": {
+   "bytes": 43571,
+   "sha256": "589d06eb907f50ca2fabc6565bf91eb13993c92882de18972e83601628421d73"
+  },
+  "archive/invoices_dataset_final/images/Template17_Instance57.jpg": {
+   "bytes": 41707,
+   "sha256": "aca041ddcaab495ae1abd2aba2e24c3901a58ec7942834f5a2edf8a56c29b65f"
+  },
+  "archive/invoices_dataset_final/images/Template18_Instance122.jpg": {
+   "bytes": 43781,
+   "sha256": "7ed25347c7ff868b5f701f59b44ea6fa8638dc1a05e3d2e5a5590ea6f0d101d6"
+  },
+  "archive/invoices_dataset_final/images/Template18_Instance7.jpg": {
+   "bytes": 39198,
+   "sha256": "0395a7ece295079a78da34e0b7f02c4d4ce650cbff33f2dd4ba4512ab24c5c6f"
+  },
+  "archive/invoices_dataset_final/images/Template19_Instance171.jpg": {
+   "bytes": 32219,
+   "sha256": "6e5c0d8b59a7a9cd6ce542c46078a6b8b6a7414a516fa9a98fe3f5601dda67a0"
+  },
+  "archive/invoices_dataset_final/images/Template19_Instance99.jpg": {
+   "bytes": 36043,
+   "sha256": "9b4ceb4450d3153cdf067c3499c2065825a9b9b3b51d89e5362719ba13b24609"
+  },
+  "archive/invoices_dataset_final/images/Template1_Instance0.jpg": {
+   "bytes": 54078,
+   "sha256": "f718ffa54caca7cb658eed64f7624f546d0ed2cbbb62f0ddcf81b31317e8bdca"
+  },
+  "archive/invoices_dataset_final/images/Template1_Instance89.jpg": {
+   "bytes": 53111,
+   "sha256": "f9bc7cdb7b504b4577804cfba54394601361bc4c0aa762eb13bf87e26a6a5b78"
+  },
+  "archive/invoices_dataset_final/images/Template20_Instance114.jpg": {
+   "bytes": 27394,
+   "sha256": "8fac0d5d711e1850607903ddba4c2a7ce9bc03121f9070cd79a79b22c6489156"
+  },
+  "archive/invoices_dataset_final/images/Template20_Instance174.jpg": {
+   "bytes": 27241,
+   "sha256": "3c45f93f322b3874fe88e5477da7c511bdfd17d850bb76066c6b728afd1cfb70"
+  },
+  "archive/invoices_dataset_final/images/Template21_Instance89.jpg": {
+   "bytes": 38717,
+   "sha256": "dd16e635296cf2adf588d204081eedf6f1be58d50563abf49820e395dac7031a"
+  },
+  "archive/invoices_dataset_final/images/Template22_Instance125.jpg": {
+   "bytes": 33582,
+   "sha256": "cec4c5142a53eca390e30322d172d982043b4a0ef290199d16e45e221095dff0"
+  },
+  "archive/invoices_dataset_final/images/Template23_Instance164.jpg": {
+   "bytes": 32976,
+   "sha256": "bfb20aaac0603141e116629c793b08489d9077135f1c63aa09315af6b529ab36"
+  },
+  "archive/invoices_dataset_final/images/Template23_Instance23.jpg": {
+   "bytes": 32736,
+   "sha256": "9ef61bf0ebc0de75adb12920a0d178f35cc5baa79aae30ab5ce2366febfffac5"
+  },
+  "archive/invoices_dataset_final/images/Template24_Instance107.jpg": {
+   "bytes": 38669,
+   "sha256": "c89adf2a8890caebeb1972c36e9db800cf04e131d7d13d58caa6ae70fc3c11d8"
+  },
+  "archive/invoices_dataset_final/images/Template24_Instance36.jpg": {
+   "bytes": 49095,
+   "sha256": "c369996e6752886eb9b27770121490a58353cb5bf9f8d23da8be543ac022eb1d"
+  },
+  "archive/invoices_dataset_final/images/Template25_Instance74.jpg": {
+   "bytes": 42963,
+   "sha256": "970944eaac32ecf49bb3f392841db28d91a647e6a425980b33577165fc671f44"
+  },
+  "archive/invoices_dataset_final/images/Template26_Instance199.jpg": {
+   "bytes": 36778,
+   "sha256": "2830d2d5f77d2caa835e54a5f94ed1db802ddebf306b1ee3f7e6f68947415bef"
+  },
+  "archive/invoices_dataset_final/images/Template28_Instance74.jpg": {
+   "bytes": 38239,
+   "sha256": "9320e3962ca398154fc69fc4bdf7845f6de697933a41f6a80519d619184b573d"
+  },
+  "archive/invoices_dataset_final/images/Template29_Instance154.jpg": {
+   "bytes": 56605,
+   "sha256": "e7c111f660a0e8aafaacc02949f0cb43c18c6e84188befb6588cd22f2cdbe837"
+  },
+  "archive/invoices_dataset_final/images/Template29_Instance162.jpg": {
+   "bytes": 50934,
+   "sha256": "05422fca44673706101aa9e0f63b5bf582cc248734b825e62e5b130569f0233f"
+  },
+  "archive/invoices_dataset_final/images/Template29_Instance170.jpg": {
+   "bytes": 52445,
+   "sha256": "8a1c70e30f015f212ba5bb7e2ec38cf838d13480501285a08b3e7a6e9feceb8a"
+  },
+  "archive/invoices_dataset_final/images/Template29_Instance87.jpg": {
+   "bytes": 53698,
+   "sha256": "5e4837553a628269b72e4fc715a9f9248b03cfac8c5e879f87accb94fdba0e2e"
+  },
+  "archive/invoices_dataset_final/images/Template2_Instance135.jpg": {
+   "bytes": 37608,
+   "sha256": "4c587ace58c925c6d6824e50854446e3a7aece496f0c2ae16226394f1319140a"
+  },
+  "archive/invoices_dataset_final/images/Template30_Instance124.jpg": {
+   "bytes": 35616,
+   "sha256": "ceb3b85e698bf03e9bcf3fa6e7eea1e7651ee32351e575e9909a9a70d4d559c1"
+  },
+  "archive/invoices_dataset_final/images/Template30_Instance90.jpg": {
+   "bytes": 35174,
+   "sha256": "c8385c3bcd966e53e64ae34760bab8e0c46131d7489b86cad945d83ffcf2eb0b"
+  },
+  "archive/invoices_dataset_final/images/Template31_Instance64.jpg": {
+   "bytes": 40580,
+   "sha256": "ee420ad38144c7c08e64c5e7d7a63e0ef79f2997339a7a9978dff344b59bb260"
+  },
+  "archive/invoices_dataset_final/images/Template32_Instance136.jpg": {
+   "bytes": 34072,
+   "sha256": "baec658c3f6c7f2f941bd3ca839ec9a4719ecd28a09c5c988dab5891d4435626"
+  },
+  "archive/invoices_dataset_final/images/Template32_Instance75.jpg": {
+   "bytes": 33560,
+   "sha256": "a6addbf9f1cef0673e88045196c51da26175233bb6ff45e586697957c0c540aa"
+  },
+  "archive/invoices_dataset_final/images/Template33_Instance12.jpg": {
+   "bytes": 37043,
+   "sha256": "caa1382776671ef05dd1ee499e4df641c4ef3bcdaf56af277f7c02093e59b4a7"
+  },
+  "archive/invoices_dataset_final/images/Template34_Instance196.jpg": {
+   "bytes": 37064,
+   "sha256": "68a3a1ebb96aa8707735da4cfd1c767c7954cf7775e13bb32abe94343b954d52"
+  },
+  "archive/invoices_dataset_final/images/Template34_Instance30.jpg": {
+   "bytes": 41431,
+   "sha256": "188adc0d7ace52f0b669faa50b17916a885f67d7ade63e6aa1ddbe24f355b1d3"
+  },
+  "archive/invoices_dataset_final/images/Template34_Instance74.jpg": {
+   "bytes": 42344,
+   "sha256": "1b75f6633a8527a9d5b4d3cd4f3d1bb49e12e925bfa55a20ccd6c848a66c352e"
+  },
+  "archive/invoices_dataset_final/images/Template35_Instance77.jpg": {
+   "bytes": 47648,
+   "sha256": "53b0f5e1df7da7c68a99dfba01f5fac0b54e3d58b0efd3119e53155b2f3e6ab0"
+  },
+  "archive/invoices_dataset_final/images/Template36_Instance178.jpg": {
+   "bytes": 35668,
+   "sha256": "322c1e05dee6cc3024d59e87f466bbfa9ed138519cf209c2f1e0f1393d0ef574"
+  },
+  "archive/invoices_dataset_final/images/Template36_Instance186.jpg": {
+   "bytes": 42784,
+   "sha256": "b36fd2538487f401c896bb9885b2ffc565fb2c387ede4fbea4bf2a21ff0ef11c"
+  },
+  "archive/invoices_dataset_final/images/Template38_Instance3.jpg": {
+   "bytes": 44408,
+   "sha256": "b1439bda883fb81cc511d5ee23ab7bb8d3f05daedb5820427ce8caf28eb5b73d"
+  },
+  "archive/invoices_dataset_final/images/Template3_Instance129.jpg": {
+   "bytes": 51642,
+   "sha256": "eb6df6d21175b4952328a1ad478daea27a7eae7f712644546d8bc04dee23ee5a"
+  },
+  "archive/invoices_dataset_final/images/Template3_Instance146.jpg": {
+   "bytes": 49275,
+   "sha256": "fd218c72d27cf7b3d9721363f21350cc027b5cf643e96a113285c9aaf5e49eb9"
+  },
+  "archive/invoices_dataset_final/images/Template40_Instance155.jpg": {
+   "bytes": 41690,
+   "sha256": "0150b15f0bb33b3f56d6eb6d2906dd3621a56672d1fcdb91e5e95e09a39145a9"
+  },
+  "archive/invoices_dataset_final/images/Template40_Instance20.jpg": {
+   "bytes": 43092,
+   "sha256": "3cf6c4133ac918fb7611f618cf66098421f1c32d31d8a05e58427895a8d64af0"
+  },
+  "archive/invoices_dataset_final/images/Template41_Instance184.jpg": {
+   "bytes": 39403,
+   "sha256": "d082ca9bdff6557100ab9c84a2646a3af02d0b622c4c7e253fedfc04d85c0c16"
+  },
+  "archive/invoices_dataset_final/images/Template42_Instance112.jpg": {
+   "bytes": 35274,
+   "sha256": "43c91b0bf1960fd019e3370931307824e87081acde3a85642dbb3cf5c6d51505"
+  },
+  "archive/invoices_dataset_final/images/Template42_Instance162.jpg": {
+   "bytes": 31953,
+   "sha256": "cb795e4012492ebb2e0fab4a14c68dce5b2155f218e198fd2d8595f6ed27d486"
+  },
+  "archive/invoices_dataset_final/images/Template42_Instance23.jpg": {
+   "bytes": 41560,
+   "sha256": "d6f3c7d173d32db3b1c6bf73befde36432e10c14e61fb55229b44162930b29e3"
+  },
+  "archive/invoices_dataset_final/images/Template42_Instance39.jpg": {
+   "bytes": 38848,
+   "sha256": "a3992cb35852f2f59f3ab760aff156c8a103cd62dc14f7f1bf0a5b917010891e"
+  },
+  "archive/invoices_dataset_final/images/Template42_Instance7.jpg": {
+   "bytes": 37850,
+   "sha256": "1578c17261ffc6d6d17abcb94e2eaf709363c004302b367f26f1bd34d7b60e47"
+  },
+  "archive/invoices_dataset_final/images/Template43_Instance139.jpg": {
+   "bytes": 46787,
+   "sha256": "3ec1404348d1d4b663a19885013213eec7a7b1f5a4efa65db68713527828da20"
+  },
+  "archive/invoices_dataset_final/images/Template43_Instance50.jpg": {
+   "bytes": 43377,
+   "sha256": "0531c851dc51a02d588af040d9b6bbdebaf00fc5241ab38013f8f69df876f3e6"
+  },
+  "archive/invoices_dataset_final/images/Template44_Instance14.jpg": {
+   "bytes": 35176,
+   "sha256": "6dca8f6c7a59b9c4c18ddf9b0f463e24e52b59bd6c2356737adf56ed986b76c3"
+  },
+  "archive/invoices_dataset_final/images/Template44_Instance170.jpg": {
+   "bytes": 36908,
+   "sha256": "0cefeffb78b0c00feafe3775de488440e5eb779871c2971a2cfe78bed6820805"
+  },
+  "archive/invoices_dataset_final/images/Template45_Instance168.jpg": {
+   "bytes": 41239,
+   "sha256": "2b088c87574d8e16a0e60c2aa01654a590f4e6bf043344d6906bb66047be0ea1"
+  },
+  "archive/invoices_dataset_final/images/Template45_Instance43.jpg": {
+   "bytes": 47495,
+   "sha256": "c6d0d55aaa8caaabe711ccac23226e43617b0a903db024050c4b5132aad7b7a4"
+  },
+  "archive/invoices_dataset_final/images/Template45_Instance53.jpg": {
+   "bytes": 45574,
+   "sha256": "8cda5015cf66d26bccc78321601d17cb7f32b45d95adf07714302acbf194f6a5"
+  },
+  "archive/invoices_dataset_final/images/Template46_Instance169.jpg": {
+   "bytes": 43842,
+   "sha256": "833558e81e6f17c2ff13b24e15dd6e0ce4d57c0152f7dc71e720ba84a8ece869"
+  },
+  "archive/invoices_dataset_final/images/Template48_Instance108.jpg": {
+   "bytes": 44724,
+   "sha256": "37f7b1cf04be914b6f0b5ac43583b70be9ada3efb110dc3d0c28cc5d4909c2fd"
+  },
+  "archive/invoices_dataset_final/images/Template48_Instance168.jpg": {
+   "bytes": 49185,
+   "sha256": "ad3dd7928e1305184bb6ce1fedc2bbcf190e3c32d1554d6ab986db1badc7123a"
+  },
+  "archive/invoices_dataset_final/images/Template49_Instance124.jpg": {
+   "bytes": 45528,
+   "sha256": "c5bfd5a8c86fed7544cb3ccb3eee004364ede88dfc5a964b3631b6065664c458"
+  },
+  "archive/invoices_dataset_final/images/Template49_Instance65.jpg": {
+   "bytes": 41235,
+   "sha256": "3c5e83fcb3aa2883a814e045a8e4172e9563236f946d7445a6e564d43b69d59f"
+  },
+  "archive/invoices_dataset_final/images/Template4_Instance31.jpg": {
+   "bytes": 40909,
+   "sha256": "469f99e1dac40b97a6588d391e78c16cddd07426109a9a3e1e6a7e0498ba3a38"
+  },
+  "archive/invoices_dataset_final/images/Template50_Instance165.jpg": {
+   "bytes": 49566,
+   "sha256": "547cbe59a9671cb5874707da6f5d2e4f44eeec46c30dc69f3cf9826f160ec583"
+  },
+  "archive/invoices_dataset_final/images/Template50_Instance177.jpg": {
+   "bytes": 57273,
+   "sha256": "bf876f000932f5e1530587df69c5f00247be63172726dbf092fbcdd3a9368ca4"
+  },
+  "archive/invoices_dataset_final/images/Template50_Instance59.jpg": {
+   "bytes": 56879,
+   "sha256": "c34f81be11bafb73a8fa94a2c87880a3a6df026bfab6ef6a356bd12a474dd3b1"
+  },
+  "archive/invoices_dataset_final/images/Template5_Instance104.jpg": {
+   "bytes": 49511,
+   "sha256": "026e45e77ca96125a6412280fb7b9b45eb66afa391cf2525e539156b0e8e6464"
+  },
+  "archive/invoices_dataset_final/images/Template5_Instance110.jpg": {
+   "bytes": 42399,
+   "sha256": "a46dc9baaf510b03570a4da8e433869824cc4eb1f78a9ae0335f72f8b19ed08d"
+  },
+  "archive/invoices_dataset_final/images/Template6_Instance170.jpg": {
+   "bytes": 42098,
+   "sha256": "d6c855a7322a28ca89c1358736c7418c8ed0c01feeadd9fdd46c5c6218ffabf9"
+  },
+  "archive/invoices_dataset_final/images/Template7_Instance146.jpg": {
+   "bytes": 38057,
+   "sha256": "2492ffd7b703c9887a77d1678e427ddd34d6439d92ab37c4880c2d89bedaed5b"
+  },
+  "archive/invoices_dataset_final/images/Template8_Instance27.jpg": {
+   "bytes": 57509,
+   "sha256": "28d3be5982f57cf92a1ab8561b35a6ab438bd5965269f4fdf2b5d80b6d844c95"
+  },
+  "archive/invoices_dataset_final/images/Template9_Instance105.jpg": {
+   "bytes": 43095,
+   "sha256": "cb2593542cc9f818e6b344e808b57c72a26350d50bfe1900ea6a7570c38041e1"
+  }
+ }
+}

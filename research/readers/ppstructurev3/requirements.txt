@@ -1,7 +1,15 @@
-# PP-StructureV3 + PP-OCRv6 on ONNX Runtime (no paddlepaddle). Top-level pins; the kit records the
-# full resolved set (uv pip freeze) next to the results. Licences (O4): paddleocr Apache-2.0,
-# paddlex Apache-2.0, onnxruntime MIT. Decision needed before use (WO-002 part-1 report, D1):
-# paddleocr/paddlex pull LGPL packages (python-bidi, crc32c, cssutils, encutils); the other 94 of
-# the 98 packages installed in the sandbox (Python 3.13, 14 Dec 2026) are O4-clear.
-paddleocr[doc-parser]==3.8.0
+# Paddle's official ONNX models on ONNX Runtime, CPU (research/readers/_common/paddle_onnx.py).
+# No paddleocr, paddlex or paddlepaddle, no LGPL package (DECISIONS D1 of 15 Dec 2026, E23).
+# Licences (O4): onnxruntime MIT, numpy BSD-3-Clause, opencv-python-headless Apache-2.0, pyclipper MIT,
+# Pillow MIT-CMU, PyYAML MIT; pulled by onnxruntime: flatbuffers Apache-2.0, packaging Apache-2.0 OR
+# BSD-2-Clause, protobuf BSD-3-Clause. Same versions as the RapidOCR reader. This file is identical in
+# ppocrv6_onnx and ppstructurev3, so the kit installs one environment for both.
+flatbuffers==26.12.11
+numpy==2.5.5
 onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.0
+pyclipper==1.4.0
+PyYAML==6.0.4

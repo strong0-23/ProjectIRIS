@@ -69,22 +69,21 @@ class Reader:
             self.models_dir.mkdir(parents=True, exist_ok=True)
             params["Global.model_root_dir"] = str(self.models_dir)
         self.engine = RapidOCR(params=params)
-        self.model_files = self._check_models()
+        # RapidOCR 3.10.1 loads (and downloads) a model on its first use; load all three now, so that
+        # --fetch-only fetches them and the files can be checked before any page is read.
+        for load_model in (self.engine._load_det_model, self.engine._load_cls_model, self.engine._load_rec_model):
+            load_model()
+        self.model_files = self._check_models(Path(str(self.engine.cfg.Global.model_root_dir)))
 
-    def _check_models(self) -> list[dict[str, Any]]:
-        """Find the det/rec/cls files RapidOCR loaded and verify their SHA-256 against PINNED."""
+    def _check_models(self, root: Path) -> list[dict[str, Any]]:
+        """Verify the SHA-256 of the det/rec/cls files RapidOCR loaded from ``root`` against PINNED."""
         found = []
-        import rapidocr
-
-        roots = [Path(str(rapidocr.__file__)).parent / "models"]
-        if self.models_dir is not None:
-            roots.append(self.models_dir)
         want = {f"PP-OCRv6_det_{self.variant}.onnx": PINNED[self.variant]["det"],
                 f"PP-OCRv6_rec_{self.variant}.onnx": PINNED[self.variant]["rec"],
                 "ch_ppocr_mobile_v2.0_cls_mobile.onnx": CLS_SHA256}
         for name, sha in want.items():
-            path = next((p for r in roots for p in r.rglob(name)), None)
-            if path is None:
+            path = root / name
+            if not path.is_file():
                 raise SystemExit(f"model file {name} not found after loading")
             got = irisdoc.sha256_file(path)
             if got != sha:

@@ -404,3 +404,61 @@ prints the plan; reruns resume. Candidates behind an open decision are skipped u
 `--allow-...` flag is given.
 **Why.** paddlepaddle 3.3.1 has no Python 3.14 wheels (PyPI, checked 14 Dec 2026) and the owner
 asked for one command with free software only.
+
+## Decisions on WO-002 part 1 (owner and orchestrator, 15 Dec 2026)
+
+Answers to D1-D4 and D6 of `docs/reports/wo002-bake-off-part1.md`.
+
+### E23: No paddleocr or paddlex; Paddle's official ONNX files run directly (owner, D1 = b)
+**Rule.** No reader installs `paddleocr` or `paddlex`, and no LGPL package enters a reader
+environment. PP-StructureV3's layout and table models, and any other Paddle pipeline, run from
+Paddle's official ONNX files with ONNX Runtime directly. The `paddleocr-vl-1.8-pipeline`
+candidate is dropped; `paddleocr-vl-1.8` (the model alone, through transformers) stays.
+**Replaces** in E20: weights downloaded by PaddleX, and the PaddleOCR-VL pipeline as a reader
+without confidence. In E22: candidates skipped behind an open decision, and the `--allow-...`
+flags (both removed). Python 3.13 stays, now only because the pinned environments were resolved and
+tested on it; nothing needs paddlepaddle.
+**How** (coding agent; for orchestrator review)
+- `readers/_common/paddle_onnx.py` downloads `PaddlePaddle/<name>_onnx` at a pinned commit, after
+  the licence-tag check, and verifies the pinned SHA-256 on every load. The processing around the
+  models is ours, written after PaddleX 3.8.0's (Apache-2.0; read, not installed).
+- The result is evidence about Paddle's models, not about the PP-StructureV3 package. Reading
+  order is our own XY-cut, so the order metric of `ppstructurev3-*` is ours, not Paddle's. The
+  other differences are listed at the top of `readers/ppstructurev3/reader.py`.
+- These readers run on the CPU: the `onnxruntime` wheel is CPU-only, and the GPU builds need NVIDIA's
+  libraries outside PyTorch (E26 does not cover that) or Microsoft's DirectML binary, which is not
+  open source.
+- "LGPL package" means a package whose own licence is LGPL. LGPL libraries inside permissively licensed
+  wheels: E27.
+**Why.** Owner decision: O4 applies to research dependencies too (as E14). It is also the path E4
+proposes for the engine.
+
+### E24: RapidOCR's PP-OCRv6 files are preliminary evidence; Paddle's own run beside them (orchestrator, D2)
+**Rule.** Results of RapidOCR's PP-OCRv6 ONNX files count as preliminary evidence for PP-OCRv6.
+Paddle's official ONNX files run in the same bake-off as `ppocrv6-{tiny,small,medium}-paddle`, on
+the same pages, and the two are compared.
+**First result** (one dev page, `research/bakeoff/compare_ppocrv6.py`): the files have different
+SHA-256 but compute the same thing. For all three sizes the detection output is identical, the
+recognition output differs by less than 0.000003, and the character lists are the same. Any
+difference in the bake-off therefore comes from the two pipelines' settings, not from the weights.
+
+### E25: docTR's weights are Apache-2.0 (orchestrator, D3)
+**Rule.** docTR's pretrained weights, which state no licence of their own, are accepted as
+Apache-2.0 under the project's licence.
+**Why.** The project publishes the weights itself and is "Distributed under the Apache 2.0 License".
+
+### E26: NVIDIA's CUDA runtime, research runs on the owner's PC only (owner, D4)
+**Rule.** NVIDIA's CUDA runtime is allowed inside PyTorch's CUDA build, for research runs on the
+owner's PC. It is never shipped, and nothing we ship may need it.
+**Why.** It is free of charge but not open source (O4, O5). Without it the generative candidates
+are too slow to measure.
+
+### E27: LGPL libraries inside permissively licensed wheels, research runs only (owner, D6 = a)
+**Rule.** A research reader may use a permissively licensed package whose wheel contains an LGPL
+library. Packages that are LGPL themselves stay out (E23). Nothing we ship may contain such a library.
+**Applies to** shapely 2.2.0 (GEOS; used by RapidOCR and docTR), opencv-python(-headless) 5.1.0.95
+(FFmpeg; for video, which no reader uses) and setuptools 84.2.1 (autocommand; an install tool).
+**For the engine** it needs an OpenCV build without FFmpeg, and no shapely. The two readers that run
+Paddle's own files already work without shapely.
+**Why.** Nothing in the research environments is distributed. Refusing would have removed docTR and
+RapidOCR's three PP-OCRv6 candidates from the bake-off.

@@ -152,9 +152,11 @@ def peak_rss_bytes() -> int | None:
         try:
             pmc = PMC()
             pmc.cb = ctypes.sizeof(PMC)
-            windll = ctypes.windll  # type: ignore[attr-defined]
-            handle = windll.kernel32.GetCurrentProcess()
-            if windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
+            kernel32, psapi = ctypes.WinDLL("kernel32"), ctypes.WinDLL("psapi")
+            # Without these types ctypes cuts the 64-bit process handle to 32 bits and the call fails.
+            kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+            psapi.GetProcessMemoryInfo.argtypes = [ctypes.c_void_p, ctypes.POINTER(PMC), ctypes.c_ulong]
+            if psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), ctypes.byref(pmc), pmc.cb):
                 return int(pmc.PeakWorkingSetSize)
         except (AttributeError, OSError):
             return None
@@ -339,17 +341,21 @@ def _split_md(s: str, start: int, end: int) -> list[Segment]:
     return out
 
 
-_MD_MARK = re.compile(r"^(\s*(#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|>\s*))")
-_MD_INLINE = re.compile(r"(\*\*|__|`|\$\$?)")
+# Only marks that Markdown adds. Printed text stays: list numbers ("1. Scope"), a minus before a
+# number, and currency signs; "$" goes only as the delimiter of a formula (pandoc's rule: no space
+# inside, no digit after the closing sign) that contains LaTeX.
+_MD_MARK = re.compile(r"^(\s*(#{1,6}\s+|[-*+]\s+(?!\d)|>\s*))")
+_MD_INLINE = re.compile(r"\*\*|__|`")
+_MD_MATH = re.compile(r"\$\$(.+?)\$\$|(?<!\\)\$(?=\S)([^$\n]*[\\^_{][^$\n]*)(?<=\S)\$(?!\d)")
 
 
 def strip_markdown_line(line: str) -> tuple[str, int]:
-    """Drop leading Markdown markers (heading, bullet, quote) and inline emphasis markers;
-    returns the text and the number of leading characters removed."""
+    """Drop leading Markdown markers (heading, bullet, quote), inline emphasis markers and formula
+    delimiters; returns the text and the number of leading characters removed."""
     m = _MD_MARK.match(line)
     lead = len(m.group(1)) if m else 0
-    body = _MD_INLINE.sub("", line[lead:])
-    return body, lead
+    body = _MD_MATH.sub(lambda f: f.group(1) or f.group(2), line[lead:])
+    return _MD_INLINE.sub("", body).replace("\\$", "$"), lead
 
 
 def markup_blocks(s: str, char_conf: Sequence[float] | None = None) -> list[dict[str, Any]]:

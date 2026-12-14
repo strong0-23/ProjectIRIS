@@ -10,11 +10,14 @@ each decoded piece carries the lowest probability of the tokens that produced it
 
 Weights come from Hugging Face at a pinned revision (``snapshot_download(revision=...)``) into
 ``--models-dir``; the licence tag of the repository is checked against O4 before any download, and
-the size and SHA-256 of every file are recorded after it. Nothing else is sent anywhere.
+the size and SHA-256 of every file are recorded after it and checked on every offline load. Nothing
+else is sent anywhere.
 """
 
 from __future__ import annotations
 
+import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -26,19 +29,38 @@ END_MARKERS = ("<|end_of_text|>", "<end_of_utterance>", "<|endoftext|>", "<|im_e
 
 
 def fetch(repo: str, revision: str, models_dir: Path) -> tuple[Path, list[dict[str, Any]]]:
-    """Check the repository's licence tag (O4), download the pinned revision, record the files."""
+    """Check the repository's licence tag (O4), download the pinned revision, record the files.
+
+    With ``HF_HUB_OFFLINE=1`` (how the kit reads pages) nothing is asked of the Hub: the licence and
+    the SHA-256 of every file come from the record the download left, and the files must match it."""
     from huggingface_hub import model_info, snapshot_download
 
-    info = model_info(repo, revision=revision)
-    lic = str((info.card_data or {}).get("license", "") if info.card_data else "").lower()
+    record = models_dir / "iris-fetch.json"
+    offline = os.environ.get("HF_HUB_OFFLINE") == "1"
+    known: dict[str, Any] = {}
+    if offline:
+        if record.is_file():
+            known = json.loads(record.read_text(encoding="utf-8"))
+        if known.get("name") != repo or known.get("requestedRevision") != revision:
+            raise SystemExit(f"{repo}@{revision}: not fetched yet and HF_HUB_OFFLINE=1 (run --fetch-only first)")
+        lic = str(known["licence"])
+    else:
+        info = model_info(repo, revision=revision)
+        lic = str((info.card_data or {}).get("license", "") if info.card_data else "").lower()
     if lic not in O4_LICENCES:
         raise SystemExit(f"{repo}@{revision}: licence tag {lic!r} is not on the O4 list {sorted(O4_LICENCES)}; "
                          "not downloaded (Decision needed)")
-    path = Path(snapshot_download(repo, revision=revision, cache_dir=str(models_dir / "hf")))
+    path = Path(snapshot_download(repo, revision=revision, cache_dir=str(models_dir / "hf"), local_files_only=offline))
     files = irisdoc.tree_files(path)
-    # The snapshot folder is named after the commit actually downloaded (pins "main" by record).
-    return path, [{"name": repo, "version": path.name, "requestedRevision": revision, "licence": lic,
-                   "sizeBytes": sum(f["size"] for f in files), "files": files}]
+    if offline and files != known["files"]:
+        raise SystemExit(f"{repo}@{revision}: the files differ from those recorded at download; delete {models_dir} "
+                         "and fetch again")
+    # The snapshot folder is named after the commit actually downloaded.
+    model = {"name": repo, "version": path.name, "requestedRevision": revision, "licence": lic,
+             "sizeBytes": sum(f["size"] for f in files), "files": files}
+    if not offline:
+        record.write_text(json.dumps(model, indent=1), encoding="utf-8")
+    return path, [model]
 
 
 def device_dtype(device: str) -> tuple[str, Any]:
@@ -66,17 +88,25 @@ def _recorder() -> Any:
     return MaxProb()
 
 
+def prompt_length(model: Any, inputs: dict[str, Any]) -> int:
+    """How many ids ``generate`` returns before the new ones: the whole prompt for a decoder-only model,
+    only the decoder's start token for an encoder-decoder (Florence-2)."""
+    if getattr(model.config, "is_encoder_decoder", False):
+        return 1
+    return int(inputs["input_ids"].shape[1])
+
+
 def generate(model: Any, inputs: dict[str, Any], tokenizer: Any, max_new_tokens: int) -> tuple[str, list[float], int]:
     """Greedy generation; returns (text, one probability per character, new token count)."""
     import torch
     from transformers import LogitsProcessorList
 
     rec = _recorder()
-    input_len = int(inputs["input_ids"].shape[1])
+    prompt_len = prompt_length(model, inputs)
     with torch.inference_mode():
         out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False, num_beams=1,
                              logits_processor=LogitsProcessorList([rec]))
-    ids = [int(t) for t in out[0, input_len:].tolist()]
+    ids = [int(t) for t in out[0, prompt_len:].tolist()]
     probs = rec.probs[: len(ids)] + [1.0] * max(0, len(ids) - len(rec.probs))
     text, conf = decode_with_probs(tokenizer, ids, probs)
     for marker in END_MARKERS:

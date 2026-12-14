@@ -3,13 +3,14 @@
 On the owner's Windows PC, from the repository folder (Command Prompt or PowerShell):
 
     py -3.14 research\\bakeoff\\bakeoff.py --dry-run --private-dir D:\\IRIS-private
+    py -3.14 research\\bakeoff\\bakeoff.py --smoke
     py -3.14 research\\bakeoff\\bakeoff.py --private-dir D:\\IRIS-private
 
 What it does, per candidate in ``candidates.json`` (``--only a,b`` to pick some):
 
-1. Python: the readers run in Python 3.13 (paddlepaddle, and much of the ML stack, has no 3.14
-   wheels), installed by ``uv`` (MIT/Apache-2.0, from PyPI) into ``<work>/python``. This script
-   itself runs in the Python that starts it (3.14 is fine) and needs only the harness packages
+1. Python: the readers run in Python 3.13 (the version their pins were chosen and tested on),
+   installed by ``uv`` (MIT/Apache-2.0, from PyPI) into ``<work>/python``. This script itself runs
+   in the Python that starts it (3.14 is fine) and needs only the harness packages
    (``research/eval/requirements.txt``).
 2. Environment: one virtual environment per distinct requirements file (``<work>/venvs``),
    installed with ``uv pip install -r <reader>/requirements.txt``; for PyTorch readers
@@ -29,9 +30,11 @@ At the end it prints one screen of results and writes ``<work>/bakeoff-results-<
 photos' predictions only with ``--include-private-predictions``). Send both to the orchestrator;
 never commit or publish them. Held-out pages are never read: this script has no option for them.
 
-Candidates marked ``needs_decision`` are skipped unless the matching ``--allow-...`` flag is given
-(see the WO-002 part-1 report). ``--dry-run`` prints the plan, estimates and downloads and changes
-nothing.
+``--smoke`` checks the installation instead: every candidate is installed, its weights are fetched
+and hashed, and it reads ONE fixed public dev page (``SMOKE_PAGE``) twice, the second time with
+everything warm. Results go to ``<work>/smoke``, apart from the real run's, and say whether the
+candidate works, not how good it is. ``--dry-run`` prints the plan, estimates and downloads and
+changes nothing.
 """
 
 from __future__ import annotations
@@ -59,7 +62,7 @@ sys.path.insert(0, str(REPO / "research" / "eval"))
 UV_VERSION = "0.13.15"
 SUBSET_RULE = "iris-wo002-subset/1"
 SUBSET_PER_GROUP = 10
-DECISION_FLAGS = {"lgpl-research-deps": "allow_lgpl_research_deps"}
+SMOKE_PAGE = ("fatura", "Template2_Instance135")  # a synthetic public invoice with a ruled table, dev split
 
 
 # --------------------------------------------------------------------------- pages
@@ -101,14 +104,14 @@ def write_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 class Kit:
-    def __init__(self, work: Path, dry: bool) -> None:
+    def __init__(self, work: Path, dry: bool, python: str) -> None:
         self.work = work
         self.dry = dry
+        self.python = python
         self.log = work / "bakeoff.log"
         self.env = dict(os.environ)
         self.env.update({"UV_CACHE_DIR": str(work / "uv-cache"), "UV_PYTHON_INSTALL_DIR": str(work / "python"),
-                         "PYTHONUTF8": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1",
-                         "PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK": "True"})
+                         "PYTHONUTF8": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "DO_NOT_TRACK": "1"})
         self._uv: str | None = None
 
     def say(self, msg: str) -> None:
@@ -195,14 +198,15 @@ def gpu_used_mb() -> int | None:
 
 
 class GpuPoll:
-    def __init__(self) -> None:
+    def __init__(self, interval: float = 1.0) -> None:
+        self.interval = interval
         self.base = gpu_used_mb()
         self.peak = self.base
         self._stop = threading.Event()
         self._t = threading.Thread(target=self._loop, daemon=True)
 
     def _loop(self) -> None:
-        while not self._stop.wait(1.0):
+        while not self._stop.wait(self.interval):
             v = gpu_used_mb()
             if v is not None and (self.peak is None or v > self.peak):
                 self.peak = v
@@ -243,6 +247,24 @@ def score(kit: Kit, cand: str, preds: Path, datasets: list[str], private_dir: Pa
     return kit.run(cmd, log=out / "score.log")
 
 
+def save_gpu(path: Path, now: dict[str, Any]) -> None:
+    """Keep the highest GPU use over all runs: a resumed run may read few pages, or none."""
+    before = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    if (before.get("gpu_peak_delta_mb") or 0) > (now.get("gpu_peak_delta_mb") or 0):
+        now = before | {"wall_seconds_this_run": now.get("wall_seconds_this_run")}
+    path.write_text(json.dumps(now), encoding="utf-8")
+
+
+def models_dir(kit: Kit, cand: dict[str, Any]) -> Path:
+    """Candidates with the same ``models`` value share one folder, so shared weights are stored once."""
+    return kit.work / "models" / str(cand.get("models") or cand["name"])
+
+
+def freeze(kit: Kit, venv: Path, out: Path) -> None:
+    out.write_text(subprocess.run([kit.uv(), "pip", "freeze", "--python", str(venv_python(venv))], capture_output=True,
+                                  text=True, env=kit.env).stdout, encoding="utf-8")
+
+
 def run_candidate(kit: Kit, cand: dict[str, Any], a: argparse.Namespace, pages_files: dict[str, Path],
                   n_pages: dict[str, int], datasets: list[str]) -> dict[str, Any]:
     name = cand["name"]
@@ -254,22 +276,15 @@ def run_candidate(kit: Kit, cand: dict[str, Any], a: argparse.Namespace, pages_f
     kit.say(f"  weights: {cand['weights']}")
     kit.say(f"  estimate: {est['seconds_per_page']} s/page -> ~{hours:.1f} h, download ~{est['download_mb']} MB, "
             f"RAM ~{est['ram_gb']} GB, VRAM ~{est['vram_gb']} GB")
-    need = cand.get("needs_decision")
-    if need and not getattr(a, DECISION_FLAGS[need]):
-        kit.say(f"  SKIPPED: needs an owner decision ({need}); see the WO-002 part-1 report. "
-                f"Run again with --{DECISION_FLAGS[need].replace('_', '-')} once it is decided.")
-        return {"name": name, "status": "skipped (decision needed)"}
     if a.dry_run:
-        ensure_env(kit, cand, a.python)
+        ensure_env(kit, cand, kit.python)
         return {"name": name, "status": "dry run", "hours": hours}
-    venv = ensure_env(kit, cand, a.python)
+    venv = ensure_env(kit, cand, kit.python)
     if venv is None:
         return {"name": name, "status": "FAILED: environment install"}
     run_dir.mkdir(parents=True, exist_ok=True)
-    (run_dir / "environment.txt").write_text(
-        subprocess.run([kit.uv(), "pip", "freeze", "--python", str(venv_python(venv))], capture_output=True,
-                       text=True, env=kit.env).stdout, encoding="utf-8")
-    models = kit.work / "models" / name
+    freeze(kit, venv, run_dir / "environment.txt")
+    models = models_dir(kit, cand)
     if kit.run(reader_cmd(venv, cand, models) + ["--fetch-only"], log=run_dir / "fetch.log") != 0:
         return {"name": name, "status": "FAILED: weights download or load (see fetch.log)"}
     offline = dict(kit.env, HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
@@ -281,8 +296,7 @@ def run_candidate(kit: Kit, cand: dict[str, Any], a: argparse.Namespace, pages_f
     t0 = time.time()
     with GpuPoll() as gp:
         rc = kit.run(base, env=offline, log=run_dir / "reader.log")
-    (run_dir / "gpu.json").write_text(json.dumps(gp.result() | {"wall_seconds_this_run": time.time() - t0}),
-                                      encoding="utf-8")
+    save_gpu(run_dir / "gpu.json", gp.result() | {"wall_seconds_this_run": time.time() - t0})
     priv = a.private_dir
     s_rc = 0
     for label in sorted({which, "subset"}):
@@ -294,13 +308,120 @@ def run_candidate(kit: Kit, cand: dict[str, Any], a: argparse.Namespace, pages_f
     return {"name": name, "status": status, "pages": which}
 
 
-# --------------------------------------------------------------------------- summary and bundles
+# --------------------------------------------------------------------------- smoke test
 
 
 def _fmt(v: Any, pct: bool = False, digits: int = 1) -> str:
     if v is None:
         return "-"
     return f"{100 * v:.{digits}f}%" if pct else f"{v:.{digits}f}"
+
+
+def smoke_candidate(kit: Kit, cand: dict[str, Any], page: dict[str, Any]) -> dict[str, Any]:
+    """Install, fetch and read the smoke page twice; write ``<work>/smoke/<name>/smoke.json``."""
+    name = cand["name"]
+    run_dir = kit.work / "smoke" / name
+    kit.say(f"\n== smoke test: {name} (device {cand['device']}) ==")
+    if run_dir.is_dir():
+        shutil.rmtree(run_dir)  # only this candidate's previous smoke test
+    run_dir.mkdir(parents=True)
+    r: dict[str, Any] = {"name": name, "device": cand["device"], "page": "/".join(SMOKE_PAGE), "installed": False,
+                         "models_hashed": False, "gpu_used": False, "status": "FAILED: environment install"}
+
+    def done(status: str) -> dict[str, Any]:
+        r["status"] = status
+        (run_dir / "smoke.json").write_text(json.dumps(r, indent=1), encoding="utf-8")
+        kit.say(f"  {name}: {status}")
+        return r
+
+    venv = ensure_env(kit, cand, kit.python)
+    if venv is None:
+        return done("FAILED: environment install")
+    r["installed"] = True
+    freeze(kit, venv, run_dir / "environment.txt")
+    base = reader_cmd(venv, cand, models_dir(kit, cand))
+    env = dict(kit.env, IRIS_READER_TRACEBACK="1")  # the page is public, so full errors may go to the log
+    t0 = time.time()
+    if kit.run(base + ["--fetch-only"], env=env, log=run_dir / "fetch.log") != 0:
+        return done("FAILED: weights download or load (see fetch.log)")
+    r["fetch_and_load_seconds"] = round(time.time() - t0, 1)
+    pages = run_dir / "pages.jsonl"
+    write_jsonl(pages, [page, page])  # read twice: the prediction keeps the time of the second, warm, read
+    preds = run_dir / "predictions"
+    env.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
+    with GpuPoll(0.2) as gp:
+        rc = kit.run(base + ["--pages", str(pages), "--out", str(preds)], env=env, log=run_dir / "reader.log")
+    doc = preds / page["dataset"] / f"{page['key']}.json"
+    if rc != 0 or not doc.is_file():
+        return done(f"FAILED: page not read (exit {rc}, see reader.log)")
+    meta = json.loads((preds / "reader.json").read_text(encoding="utf-8"))
+    d = json.loads(doc.read_text(encoding="utf-8"))
+    warm = float(d["source"]["timings"]["totalSeconds"])
+    files = [f for m in meta["models"] for f in (m.get("files") or [m])]
+    torch_peak = meta.get("peakGpuMemoryBytes")
+    r |= {"models_hashed": bool(files) and all(f.get("sha256") for f in files),
+          "model_bytes": sum(int(m.get("sizeBytes") or 0) for m in meta["models"]),
+          "load_seconds": round(meta["load_seconds_this_run"], 2),
+          "seconds_first_read": round(meta["read_seconds_this_run"] - warm, 2), "seconds_warm_read": round(warm, 2),
+          "new_tokens": meta.get("newTokens"), "peak_ram_mb": round((meta.get("peak_memory_bytes") or 0) / 1e6),
+          "gpu_used": bool(torch_peak), "torch_peak_vram_mb": round(torch_peak / 1e6) if torch_peak else None,
+          **gp.result(), "blocks": len(d["pages"][0]["blocks"])}
+    parts = [b.get("lines") or b.get("table", {}).get("cells") or [] for b in d["pages"][0]["blocks"]]
+    r["characters"] = sum(len(x["text"]) for part in parts for x in part)
+    if not r["characters"]:
+        return done("FAILED: the page was read but no text came out")
+    out = run_dir / "score"
+    if score(kit, name, preds, [page["dataset"]], None, pages, out) != 0:
+        return done("read, but scoring failed (see score/score.log)")
+    agg = json.loads((out / "results.json").read_text(encoding="utf-8"))["aggregates"].get("dev|ALL", {})
+    r |= {"cer": agg.get("cer"), "teds": agg.get("teds")}
+    return done("ok")
+
+
+def smoke(kit: Kit, cands: list[dict[str, Any]], pages: list[dict[str, Any]]) -> int:
+    page = next((p for p in pages if (p["dataset"], p["key"]) == SMOKE_PAGE), None)
+    if page is None:
+        print(f"the smoke page {'/'.join(SMOKE_PAGE)} is not in the dev data: prepare fatura first", file=sys.stderr)
+        return 1
+    ok = True
+    for c in cands:
+        try:
+            ok &= smoke_candidate(kit, c, page)["status"] == "ok"
+        except KeyboardInterrupt:
+            kit.say("interrupted")
+            return 130
+        except Exception as exc:  # noqa: BLE001 - one candidate failing must not stop the others
+            kit.say(f"  FAILED: {type(exc).__name__}: {exc}")
+            ok = False
+    kit.say("\n" + smoke_screen(kit.work, cands))
+    return 0 if ok else 3
+
+
+def smoke_screen(work: Path, cands: list[dict[str, Any]]) -> str:
+    """The table of every candidate's latest smoke test."""
+    def yes(v: Any) -> str:
+        return "yes" if v else "no"
+
+    rows = [f"{'candidate':30} {'install':>7} {'hashed':>6} {'GPU':>4} {'1st s':>7} {'warm s':>7} {'VRAM MB':>8} "
+            f"{'torch MB':>8} {'RAM MB':>7} {'CER':>7} {'TEDS':>6}  status", "-" * 124]
+    for c in cands:
+        f = work / "smoke" / c["name"] / "smoke.json"
+        if not f.is_file():
+            rows.append(f"{c['name']:30} not tested")
+            continue
+        r = json.loads(f.read_text(encoding="utf-8"))
+        vram = r.get("gpu_peak_delta_mb") if r["gpu_used"] else None
+        rows.append(f"{r['name']:30} {yes(r['installed']):>7} {yes(r['models_hashed']):>6} {yes(r['gpu_used']):>4} "
+                    f"{_fmt(r.get('seconds_first_read'), digits=2):>7} {_fmt(r.get('seconds_warm_read'), digits=2):>7} "
+                    f"{_fmt(vram, digits=0):>8} {_fmt(r.get('torch_peak_vram_mb'), digits=0):>8} "
+                    f"{_fmt(r.get('peak_ram_mb'), digits=0):>7} {_fmt(r.get('cer'), True):>7} "
+                    f"{_fmt(r.get('teds'), digits=3):>6}  {r['status']}")
+    rows.append(f"One public dev page ({'/'.join(SMOKE_PAGE)}): shows that a candidate runs, not how good it is. "
+                "VRAM = rise of the whole GPU's use (nvidia-smi); torch = PyTorch's own peak.")
+    return "\n".join(rows)
+
+
+# --------------------------------------------------------------------------- summary and bundles
 
 
 def summary_screen(work: Path, results: list[dict[str, Any]]) -> str:
@@ -371,8 +492,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--subset", action="store_true", help="every candidate on the subset only")
     ap.add_argument("--python", default="3.13",
                     help="Python version for the reader environments (installed by uv), or an interpreter path")
-    ap.add_argument("--allow-lgpl-research-deps", action="store_true",
-                    help="also run the candidates that install paddleocr/paddlex (LGPL dependencies; decision needed)")
+    ap.add_argument("--smoke", action="store_true",
+                    help="install and fetch every candidate and read one public dev page with it; no real run")
     ap.add_argument("--include-private-predictions", action="store_true",
                     help="put your own photos' predicted text into the predictions zip")
     ap.add_argument("--list", action="store_true", help="list the candidates and exit")
@@ -381,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     cands = json.loads((HERE / "candidates.json").read_text(encoding="utf-8"))["candidates"]
     if a.list:
         for c in cands:
-            print(f"{c['name']:30} {c['path']:6} {c['device']:5} {c['pages']:7} {c.get('needs_decision') or ''}")
+            print(f"{c['name']:30} {c['path']:6} {c['device']:5} {c['pages']:7}")
         return 0
     if a.only:
         wanted = {s.strip() for s in a.only.split(",") if s.strip()}
@@ -399,11 +520,13 @@ def main(argv: list[str] | None = None) -> int:
         print("bakeoff: --private-dir does not exist", file=sys.stderr)
         return 1
     os.environ["IRIS_EVAL_DATA"] = str(data_dir)  # before Kit copies the environment for score.py
-    kit = Kit(a.work.resolve(), a.dry_run)
+    kit = Kit(a.work.resolve(), a.dry_run, a.python)
     pages, datasets = dev_pages(data_dir, a.private_dir)
     if not pages:
         print("no dev pages found: fetch and prepare the datasets first (eval/README.md)", file=sys.stderr)
         return 1
+    if a.smoke and not a.dry_run:
+        return smoke(kit, cands, pages)
     sub = subset(pages)
     pages_files = {"full": kit.work / "pages-full.jsonl", "subset": kit.work / "pages-subset.jsonl"}
     n_pages = {"full": len(pages), "subset": len(sub)}
@@ -434,7 +557,7 @@ def main(argv: list[str] | None = None) -> int:
     for z in bundles(kit.work, results, a.include_private_predictions):
         kit.say(f"wrote {z}")
     kit.say("Send both zip files to the orchestrator. Never commit or publish them.")
-    return 0 if all(r["status"] in ("ok", "skipped (decision needed)") for r in results) else 3
+    return 0 if all(r["status"] == "ok" for r in results) else 3
 
 
 if __name__ == "__main__":

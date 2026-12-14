@@ -7,7 +7,7 @@ in `research/readers/<name>/`; the candidate list, with estimates, is `candidate
 
 You need: the repository (`git pull`), the dev data already fetched and prepared on this PC (the
 same steps as eval/README.md, "On the owner's Windows PC", steps 1-5), an NVIDIA driver, about
-**25 GB** free disk (Python, PyTorch with CUDA, model weights) and an internet connection.
+**15 GB** free disk (Python, PyTorch with CUDA, model weights) and an internet connection.
 Nothing here costs money.
 
 1. Open **Command Prompt** in the repository folder:
@@ -19,13 +19,20 @@ Nothing here costs money.
    ```
    py -3.14 research\bakeoff\bakeoff.py --dry-run --private-dir D:\IRIS-private
    ```
-3. Run it (it takes several hours; leave the PC on; it is safe to stop with Ctrl+C and run the
+3. Check that every candidate works on this PC. This installs everything, downloads the weights and
+   reads one public page with each candidate; it needs no photos:
+   ```
+   py -3.14 research\bakeoff\bakeoff.py --smoke
+   ```
+   It ends with a table. If a line does not say `ok`, send the orchestrator that candidate's folder
+   from `eval\.data\bakeoff\smoke\`. What it installs and downloads is reused by the real run.
+4. Run it (it takes several hours; leave the PC on; it is safe to stop with Ctrl+C and run the
    same command again later, it continues where it stopped):
    ```
    py -3.14 research\bakeoff\bakeoff.py --private-dir D:\IRIS-private
    ```
    Replace `D:\IRIS-private` with your photo folder, or leave `--private-dir` out.
-4. At the end it prints one screen of results and the paths of two zip files in
+5. At the end it prints one screen of results and the paths of two zip files in
    `eval\.data\bakeoff\`: `bakeoff-results-<date>.zip` (numbers and page IDs) and
    `bakeoff-predictions-dev-<date>.zip` (predicted text of public development pages). Send both
    to the orchestrator. Never commit or publish them.
@@ -39,13 +46,16 @@ command says a package is missing").
   `eval\.data\bakeoff\tools`, unless `uv` is already installed.
 - Uses uv to install **Python 3.13** into `eval\.data\bakeoff\python` (a private copy, downloaded
   from the python-build-standalone project on GitHub; it does not touch your Python 3.14 or your
-  PATH). The readers need 3.13 because paddlepaddle and parts of the ML stack have no 3.14 wheels
-  yet; this script itself runs on your 3.14.
-- Creates three virtual environments in `eval\.data\bakeoff\venvs` (RapidOCR, docTR, and one
-  shared by the transformers readers) and installs each reader's pinned `requirements.txt`. For
+  PATH). The readers use 3.13 because their pinned packages were chosen and tested on it; this
+  script itself runs on your 3.14.
+- Creates four virtual environments in `eval\.data\bakeoff\venvs` (RapidOCR, Paddle's ONNX models,
+  docTR, and one shared by the transformers readers) and installs each reader's pinned `requirements.txt`. For
   PyTorch readers, uv picks the CUDA build of PyTorch that matches your NVIDIA driver
   (`--torch-backend auto`); PyTorch's CUDA build includes NVIDIA's CUDA runtime libraries
-  (free, under NVIDIA's licence).
+  (free, under NVIDIA's licence; allowed for research runs on this PC only, DECISIONS E26). No
+  paddleocr, paddlex or other LGPL-licensed package is installed (DECISIONS E23). Some permissively
+  licensed packages contain LGPL libraries (shapely: GEOS; OpenCV: FFmpeg; setuptools: autocommand);
+  that is accepted for research runs only (DECISIONS E27).
 - Downloads the pinned model weights into `eval\.data\bakeoff\models` (from Hugging Face,
   ModelScope, doctr-static.mindee.com and GitHub). A Hugging Face repository is downloaded only
   if its licence tag is on the O4 list; every file's size and SHA-256 is recorded.
@@ -63,9 +73,12 @@ Everything lives in `eval\.data\bakeoff\` (git-ignored). To remove it all, delet
 | `--list` | list the candidates |
 | `--only a,b` | run only these candidates |
 | `--full` / `--subset` | every candidate on every dev page / on the subset only (default: as in `candidates.json`) |
-| `--allow-lgpl-research-deps` | also run the PaddleOCR-pipeline candidates (needs the orchestrator's decision first) |
+| `--smoke` | install and fetch everything, read one fixed public dev page with each candidate, print a table; no real run |
 | `--include-private-predictions` | add your own photos' predicted text to the predictions zip (off by default) |
 | `--work <folder>`, `--data-dir <folder>` | other working or data folder |
+
+`compare_ppocrv6.py` compares RapidOCR's PP-OCRv6 ONNX files with Paddle's official ones on one
+page (DECISIONS E24); how to run it is at the top of the script.
 
 There is no option for held-out pages: finalists are run on held-out later, by a separate step.
 

@@ -1,8 +1,201 @@
 # WO-002 model bake-off, part 1: licences, readers, sandbox runs, owner GPU kit
 
-Part 1 of issue #2 (coding agent, 14 Dec 2026). Status: **part 1 complete**. The owner's GPU run
-is pending. Held-out runs, finalists, ONNX conversions and the E4 recommendation are part 2. Four
-decisions are open (D1-D4, below).
+Part 1 of issue #2 (coding agent, 14 Dec 2026), with part 1b (15 Dec 2026, on the owner's PC).
+Status: **parts 1 and 1b complete**. D1-D4 and D6 are settled (DECISIONS E23-E27), and every candidate
+installs, loads and reads a page on the owner's PC. The full dev run is pending; the owner starts
+it. Held-out runs, finalists, ONNX conversions and the E4 recommendation are part 2. One new
+decision is open, D5 (the FATURA ground truth); it does not block the full run.
+
+Part 1b is the next section. The rest is the part 1 report, corrected where part 1b changed a fact.
+
+## Part 1b: no LGPL path, and a smoke test on the owner's PC (15 Dec 2026)
+
+Run on the owner's Windows PC: an NVIDIA GPU with 16 GB of VRAM, an 8-core desktop CPU, 32 GB RAM.
+The full run was not started, and no held-out page was read.
+
+### What changed
+
+- **D1.** `paddleocr`, `paddlex`, `--allow-lgpl-research-deps`, `needs_decision` and the
+  `paddleocr-vl-1.8-pipeline` candidate are gone. `ppstructurev3` is rewritten: it runs Paddle's
+  official ONNX files with ONNX Runtime, through the new `_common/paddle_onnx.py` (14 models pinned by
+  commit and SHA-256). No package in the four installed environments declares a GPL or LGPL licence, and
+  none lacks one. Some wheels contain LGPL libraries all the same, which is accepted for research runs (D6, E27).
+- **It is not the PP-StructureV3 package.** The models, thresholds and table matching follow PaddleX
+  3.8.0, but the reading order is our own. Read `ppstructurev3-*` results as evidence about the models.
+  The differences are listed at the top of the reader.
+- **D2.** Three candidates added: `ppocrv6-{tiny,small,medium}-paddle` (Paddle's own ONNX files).
+- **Smoke mode.** `bakeoff.py --smoke` installs and fetches every candidate and reads one public dev
+  page with it.
+
+### Smoke test
+
+One page, `fatura/Template2_Instance135`: a synthetic public invoice from the dev split, 595 x 841
+pixels, about 480 characters, one ruled table. Each candidate read it twice. "First" includes warm-up;
+"warm" is the second read. Loading the model is in neither.
+
+| candidate | installs | model downloaded and hashed | GPU used | s/page, first | s/page, warm | peak VRAM MB (whole GPU / PyTorch) | peak RAM MB | tokens |
+|---|---|---|---|---|---|---|---|---|
+| ppocrv6-tiny-rapidocr | yes | yes, 7 MB | no (CPU) | 0.27 | 0.17 | - | 222 | - |
+| ppocrv6-small-rapidocr | yes | yes, 32 MB | no (CPU) | 0.58 | 0.40 | - | 289 | - |
+| ppocrv6-medium-rapidocr | yes | yes, 139 MB | no (CPU) | 1.79 | 1.32 | - | 515 | - |
+| ppocrv6-tiny-paddle | yes | yes, 13 MB | no (CPU) | 0.24 | 0.15 | - | 313 | - |
+| ppocrv6-small-paddle | yes | yes, 38 MB | no (CPU) | 0.45 | 0.36 | - | 609 | - |
+| ppocrv6-medium-paddle | yes | yes, 146 MB | no (CPU) | 1.42 | 1.33 | - | 935 | - |
+| doctr | yes | yes, 217 MB | yes | 1.03 | 0.18 | 2,232 / 1,846 | 2,382 | - |
+| ppstructurev3-ppocrv6-tiny | yes | yes, 791 MB | no (CPU) | 1.73 | 1.62 | - | 2,116 | - |
+| ppstructurev3-ppocrv6-small | yes | yes, 816 MB | no (CPU) | 1.94 | 1.85 | - | 2,423 | - |
+| ppstructurev3-ppocrv6-medium | yes | yes, 923 MB | no (CPU) | 2.91 | 2.83 | - | 2,770 | - |
+| florence2-base | yes | yes, 469 MB | yes | 3.28 | 2.44 | 1,056 / 674 | 2,464 | 430 |
+| florence2-large | yes | yes, 1,559 MB | yes | 4.98 | 4.12 | 2,470 / 1,913 | 3,562 | 430 |
+| granite-docling-258m | yes | yes, 530 MB | yes | 12.20 | 12.05 | 1,292 / 867 | 2,059 | 407 |
+| glm-ocr | yes | yes, 2,657 MB | yes | 5.98 | 5.27 | 2,623 / 2,387 | 3,051 | 268 |
+| paddleocr-vl-1.8 | yes | yes, 1,931 MB | yes | 5.78 | 4.95 | 2,216 / 1,933 | 2,655 | 284 |
+
+The ONNX candidates use the CPU by design (E23), so "no" is expected there. "Whole GPU" is the rise in
+`nvidia-smi`'s figure during the run; "PyTorch" is PyTorch's own peak. This page is small: VRAM will be
+higher on large pages, and one page says nothing about which candidate reads best. The readers' text
+was checked by eye as well as by the script.
+
+Three things to know when reading the full results:
+
+- **GLM-OCR and PaddleOCR-VL return the table as plain lines** with their whole-page prompts, so they will
+  get no table score. That measures the prompt, not the models. In part 2 they could read each table
+  region that the PP-StructureV3 layout model finds, which needs no LGPL package.
+- **Granite-Docling is sensitive to how the image is prepared.** With `torchvision` installed, transformers
+  prepares images with it instead of Pillow; on this page that cost one misread word and one lost address
+  line (checked by running both ways). The library's default is kept, not the setting that looked better on
+  one page (E20).
+- **Florence-2 makes up words on dense text.** On the drawn page used for the time estimates, its lines were
+  in the right places, but it replaced words with other plausible ones: 15% CER for base, 34% for large. The
+  nine other candidates that read that page stayed at 2% or below. Most of the wrong lines carry low
+  confidence, but not all.
+
+The table models were also tried on three drawn images (ruled table, table without lines, table turned
+by 90 degrees), because the smoke page has only a ruled one. All three came out cell for cell.
+
+### What the smoke test found
+
+Each of these would have affected the full run. All but the last are fixed, with a test where one is
+possible without the models.
+
+| found | effect on the full run | fix |
+|---|---|---|
+| The transformers readers asked Hugging Face for the licence on every load, but the kit reads pages offline | all five generative candidates would have failed | licence and hashes recorded at download, checked offline against that record |
+| The shared generation helper cut off Florence-2's whole answer as if it were the prompt | both Florence-2 candidates would have returned empty pages, scored as 100% wrong | the helper handles encoder-decoder models; the smoke test now fails a candidate that returns no text |
+| GLM-OCR's processor needs `torchvision` | GLM-OCR would not load | `torchvision` 0.29.2 (BSD-3-Clause) pinned for the four transformers readers |
+| RapidOCR 3.10.1 loads its models only on first use | `ppocrv6-tiny-rapidocr` and `-medium-rapidocr` failed at the hash check | the reader loads all three models first |
+| Our Markdown parser deleted every `$` and the numbers of numbered lists | GLM-OCR and PaddleOCR-VL would have lost every currency sign, silently | only real formula marks are removed |
+| A resumed run overwrote the recorded GPU peak with that of the last, possibly empty, run | VRAM figures lost after any interruption | the highest peak is kept |
+| The Windows peak-memory call passed a cut-off handle | no RAM figure for any candidate | handle passed as 64-bit |
+| FATURA's ground truth repeats the page text | invoice error rates are wrong for every reader | **not fixed: D5** |
+
+### RapidOCR's PP-OCRv6 files against Paddle's (D2)
+
+`research/bakeoff/compare_ppocrv6.py` feeds the same tensors to both sets, on the smoke page:
+
+| size | detection, largest difference | recognition, largest difference | lines with the same text | character list |
+|---|---|---|---|---|
+| tiny | 0 | 0 | 31 of 31 | same (6,904) |
+| small | 0 | 0.0000026 | 31 of 31 | same (18,708) |
+| medium | 0 | 0.0000014 | 31 of 31 | same (18,708) |
+
+**They are the same models in different files.** The two pipelines around them are not the same: they
+differ in input size, box threshold and box growing. Run end to end, they agree on 29 of the 31 lines at
+each size. The rest are spaces around ":" and two misreadings, both in Paddle's pipeline ("$S78.37" from
+tiny, "SUB TOTAL" for "SUB_TOTAL" from medium). The full run measures that difference.
+
+### Full run: command and estimate
+
+```
+py -3.14 research\bakeoff\bakeoff.py --private-dir <your photo folder>
+```
+
+Leave `--private-dir` out to run on the public pages only. Everything is already installed and
+downloaded on this PC.
+
+**Time: about 6 hours of reading; plan for 4 to 10 hours.** Scoring comes on top and was not timed.  
+**Memory: up to about 5.5 GB of the 16 GB of VRAM, and 8 GB of RAM.** Disk: 12 GB, already in use.
+
+The smoke page alone would give figures that are too low, because the average dev page has 3.5 times
+its text and 6 times its pixels. So 11 of the 15 candidates also read a page drawn for this purpose: 10.8
+megapixels and 2,973 characters, close to the dev set's phone photos (10.0 and 2,875 on average). For the
+OCR readers the estimate lies between the two. For the generative models it is set above both, because
+their time grows with the text they write; that margin is a judgement, not a measurement.
+
+| candidate | pages | smoke page, s | drawn page, s | estimate, s/page | estimate, h | peak on the drawn page |
+|---|---|---|---|---|---|---|
+| ppocrv6-tiny / small / medium-rapidocr | 522 | 0.17 / 0.40 / 1.32 | - / - / 7.7 | 0.4 / 1 / 3.5 | 0.1 / 0.1 / 0.5 | 1.2 GB RAM (medium) |
+| ppocrv6-tiny / small / medium-paddle | 522 | 0.15 / 0.36 / 1.33 | 1.4 / 2.8 / 9.7 | 0.6 / 1.2 / 4.5 | 0.1 / 0.2 / 0.7 | 5.0 GB RAM (medium) |
+| doctr | 522 | 0.18 | 1.1 | 0.5 | 0.1 | 1.9 GB VRAM |
+| ppstructurev3-ppocrv6-tiny / small / medium | 522 | 1.62 / 1.85 / 2.83 | - / - / 10.4 | 3 / 3.5 / 6.5 | 0.4 / 0.5 / 0.9 | 6.1 GB RAM (medium) |
+| florence2-base / large | 120 | 2.4 / 4.1 | 4.9 / 8.6 | 5 / 9 | 0.2 / 0.3 | 0.7 / 1.9 GB VRAM |
+| granite-docling-258m | 120 | 12.1 | 12.7 | 25 | 0.8 | 1.0 GB VRAM |
+| glm-ocr | 120 | 5.3 | 10.5 | 15 | 0.5 | 3.3 GB VRAM |
+| paddleocr-vl-1.8 | 120 | 5.0 | 9.0 | 15 | 0.5 | 2.0 GB VRAM |
+
+- VRAM in the last column is PyTorch's own peak. The highest figure for the whole GPU was 5.3 GB (GLM-OCR),
+  including about 1.1 GB used by the desktop.
+- The largest dev page has 61.7 megapixels. The drawn page enlarged to that size was read by seven of the
+  candidates, among them the heaviest ones: VRAM did not rise, and RAM peaked at 7.5 GB (PP-StructureV3
+  medium).
+- The least certain figures are the generative models'. Their time depends on how much they write, and a
+  page on which one repeats itself until the 8,192-token limit would take two to four minutes.
+- 522 and 120 pages include the owner's 12 private photos (10 in the subset). Without `--private-dir` it
+  is 510 and 110.
+
+### Decision needed
+
+**D5: FATURA's ground truth counts most text twice.** In all 45 FATURA dev pages, the annotation's
+`OTHER` region holds the text of the whole page, and the converter (WO-003) adds it to the separately
+annotated regions. A perfect reading therefore still shows about 42% CER on the smoke page. Exactly
+repeated lines make up 20% to 45% of the characters, depending on the page.
+
+- It affects every invoice result, including part 1's (CER 49.0% and 45.8%) and, through them, "ALL".
+- Proposed fix: take the text from `OTHER`, and add only the region lines it does not contain (the seller
+  name, for example). Fields stay as they are.
+- It changes ground truth in both splits, held-out included, so it is the orchestrator's decision. I
+  changed nothing and looked at dev pages only.
+- It does not block the full run: predictions do not depend on ground truth. After the fix, run
+  `prepare` for FATURA and the same kit command again; it skips the pages already read and only scores.
+
+### Decided: D6
+
+**D6, settled: LGPL libraries inside permissively licensed wheels are accepted for research runs (owner,
+15 Dec 2026, E27).** No installed package is LGPL itself, but three contain LGPL parts:
+
+| wheel (its own licence) | LGPL part | in the environments of | used when reading? |
+|---|---|---|---|
+| shapely 2.2.0 (BSD-3-Clause) | GEOS, LGPL-2.1 | RapidOCR, docTR | **yes**: both packages need it for their text boxes |
+| opencv-python(-headless) 5.1.0.95 (Apache-2.0) | FFmpeg, LGPL-2.1 | RapidOCR, Paddle ONNX, docTR | no: it is for video. Checked for `ppstructurev3`: never loaded |
+| setuptools 84.2.1 (MIT) | autocommand, LGPL-3.0 | docTR, transformers | no: an install tool that PyTorch brings along |
+
+- This was already so in part 1, whose licence notes missed it. NumPy and SciPy also contain GCC's runtime
+  (GPL with the exception that allows this use), which is not the same problem.
+- All 15 candidates stay in. The engine will need an OpenCV build without FFmpeg and no shapely; the two new
+  Paddle readers already work without shapely.
+
+### Checks (part 1b)
+
+| check | result |
+|---|---|
+| `research/readers`: `python -m pytest -q tests`, Python 3.14 | 36 passed, 2 skipped (they need NumPy and OpenCV) |
+| the same in Python 3.13 with NumPy, OpenCV and pyclipper | 38 passed |
+| `research/eval`: `python -m pytest -q` | 194 passed, 3 skipped, **1 failed** (below) |
+| `ruff check --config research/eval/pyproject.toml research/readers research/bakeoff research/eval eval/*.py` | all passed |
+| `mypy --config-file research/eval/pyproject.toml -p iris_eval` / `eval/*.py` | no issues (44 / 7 files) |
+| `mypy --strict` on each reader, the three `_common` modules, `bakeoff.py`, `compare_ppocrv6.py` (third-party imports unchecked), for Windows and Linux | no issues (13 files) |
+| `bakeoff.py --dry-run` | 15 candidates, 510 public pages, about 5.6 h of reading; it created nothing |
+| `bakeoff.py --smoke`, all 15 candidates, final code | all `ok`, exit 0 |
+| licences of every package in the four environments: metadata, licence files, bundled libraries | no package declares GPL or LGPL, none is undeclared; three wheels contain LGPL parts (D6, E27) |
+
+The failing test is `test_zip_reader.py::test_zip64_members_beyond_4gb_over_http_ranges`. It is not
+related to this work, and `research/eval` is unchanged: the test checks a file's `st_blocks`, which Windows
+does not have. Without that clause it passes. On Windows these tests also write about 33 GB of real
+temporary files, because NTFS does not make them sparse by itself. Both need a small fix in the test.
+
+**Not checked:** the full run; any candidate on a real page other than the smoke page (the larger pages were
+drawn); whether `ppocrv6-*` and docTR load the FFmpeg file; scoring time; the kit with private photos;
+held-out pages (never read).
 
 ## Scope of this run (narrowed by the orchestrator)
 
@@ -56,11 +249,11 @@ model card's licence tag; "PyPI" = the package metadata.
 | Tesseract 5 (baseline) | Apache-2.0 (repo `tesseract-ocr/tesseract` @ 1a8d2092, LICENSE) | Apache-2.0 (`tesseract-ocr/tessdata_fast` @ 87416418 and `tessdata_best` @ e12c65a9, LICENSE) | clear |
 | PP-OCRv6 tiny / small / medium (det + rec) | PaddleOCR Apache-2.0 (repo `PaddlePaddle/PaddleOCR` @ 5cf92330, LICENSE; PyPI paddleocr 3.8.0) | Apache-2.0 (cards: huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det, .../PP-OCRv6_medium_rec, .../PP-OCRv6_tiny_det_onnx) | clear |
 | RapidOCR 3.10.1 (runs the PP-OCRv6 ONNX files; added, see below) | Apache-2.0 (PyPI rapidocr 3.10.1) | ONNX conversions of the PaddleOCR models above (Apache-2.0), in the wheel / RapidAI ModelScope repo | clear |
-| PP-StructureV3 layout and table models: PP-DocLayout_plus-L, SLANeXt_wired, RT-DETR-L wired/wireless table cell det (+ SLANet_plus, PP-LCNet classifiers, PP-DocBlockLayout) | Apache-2.0 (paddleocr, paddlex 3.8.0 on PyPI) | Apache-2.0 (cards: huggingface.co/PaddlePaddle/PP-DocLayout_plus-L, .../SLANeXt_wired, .../RT-DETR-L_wired_table_cell_det; the others are the same publisher and family, not opened one by one) | models clear; **Python packages pull LGPL dependencies: Decision needed (D1)** |
-| docTR 1.2.0 (fast_base, crnn_vgg16_bn, lw_detr_s, tablecenternet) | Apache-2.0 (repo `mindee/doctr` @ badecf1a, LICENSE; PyPI python-doctr 1.2.0) | no separate weights licence; published by the project, whose README says "Distributed under the Apache 2.0 License" (repo README) | clear in practice; **confirm (D3)** |
+| PP-StructureV3 layout and table models: PP-DocLayout_plus-L, SLANeXt_wired, RT-DETR-L wired/wireless table cell det (+ SLANet_plus, PP-LCNet classifiers, PP-DocBlockLayout) | Apache-2.0 (paddleocr, paddlex 3.8.0 on PyPI) | Apache-2.0 (cards: huggingface.co/PaddlePaddle/PP-DocLayout_plus-L, .../SLANeXt_wired, .../RT-DETR-L_wired_table_cell_det; the others are the same publisher and family, not opened one by one) | clear: only the models are used; paddleocr and paddlex are not installed (D1, E23). In part 1b the licence tag of all 14 ONNX repositories was read: Apache-2.0 |
+| docTR 1.2.0 (fast_base, crnn_vgg16_bn, lw_detr_s, tablecenternet) | Apache-2.0 (repo `mindee/doctr` @ badecf1a, LICENSE; PyPI python-doctr 1.2.0) | no separate weights licence; published by the project, whose README says "Distributed under the Apache 2.0 License" (repo README) | clear (D3, E25) |
 | Granite-Docling-258M | transformers Apache-2.0 | Apache-2.0 (card: huggingface.co/ibm-granite/granite-docling-258M) | clear |
 | GLM-OCR (0.9B) | MIT (card: huggingface.co/zai-org/GLM-OCR; "model and code are MIT"; its SDK's layout model PP-DocLayoutV3 is Apache-2.0) | MIT (same card) | clear |
-| PaddleOCR-VL **1.8** (latest; released 3 Dec 2026; PaddleX 3.8.0 already defaults to it) | Apache-2.0 (paddleocr) | Apache-2.0 (card: huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8; layout model card huggingface.co/PaddlePaddle/PP-DocLayoutV4: Apache-2.0) | model clear; pipeline variant behind D1 |
+| PaddleOCR-VL **1.8** (latest; released 3 Dec 2026; PaddleX 3.8.0 already defaults to it) | Apache-2.0 (paddleocr) | Apache-2.0 (card: huggingface.co/PaddlePaddle/PaddleOCR-VL-1.8; layout model card huggingface.co/PaddlePaddle/PP-DocLayoutV4: Apache-2.0) | model clear; pipeline variant dropped (D1, E23) |
 | Florence-2 base / large | transformers Apache-2.0 (native port `Florence2ForConditionalGeneration`) | MIT (cards: huggingface.co/microsoft/Florence-2-base, .../Florence-2-large; converted checkpoints huggingface.co/florence-community/Florence-2-base and -large: MIT) | clear |
 
 Nothing was dropped on licence grounds: every model's weights are Apache-2.0 or MIT.
@@ -80,11 +273,11 @@ PyPI (14 Dec 2026):
 - docTR and transformers environments (resolved for Windows / Python 3.13 with `uv pip compile`,
   59 packages): Apache-2.0, MIT, BSD, ISC, PSF-2.0, MPL-2.0 (tqdm). Clear. PyTorch's CUDA build on
   the owner's PC also brings NVIDIA's CUDA runtime libraries (free of charge, NVIDIA licence, not
-  open source): **D4**.
+  open source): allowed for research runs on that PC only (D4, E26).
 - paddleocr 3.8.0 / paddlex 3.8.0 (installed here, 98 packages): four LGPL packages:
   `python-bidi` 0.6.12 (required even by plain `paddleocr`, via `paddlex[ocr-core]`), `crc32c`
   2.9.post0 (via Baidu's `bce-python-sdk`), `cssutils` 2.15.0 and `encutils` 1.0.0 (via
-  `premailer`). E14 treated an LGPL package (inflate64) as not O4-clear. **D1.**
+  `premailer`). E14 treated an LGPL package (inflate64) as not O4-clear. **D1: not installed (E23).**
 
 ## Candidates: status
 
@@ -94,11 +287,12 @@ PyPI (14 Dec 2026):
 | ppocrv6-small-rapidocr | fast | **ran here**, full dev (522 pages) | weights in the PyPI wheel |
 | ppocrv6-tiny-rapidocr, ppocrv6-medium-rapidocr | fast | owner kit | weights on ModelScope (refused here) |
 | doctr | fast | owner kit | weights on doctr-static.mindee.com / GitHub releases (refused here) |
-| ppstructurev3-ppocrv6-{tiny,small,medium} | fast (layout + tables) | owner kit, **skipped until D1** | weights on Hugging Face / BOS / ModelScope / AI Studio (all refused); LGPL dependencies |
+| ppocrv6-{tiny,small,medium}-paddle | fast | owner kit (added in part 1b, D2) | weights on Hugging Face (refused here) |
+| ppstructurev3-ppocrv6-{tiny,small,medium} | fast (layout + tables) | owner kit, ONNX files run directly since part 1b | weights on Hugging Face / BOS / ModelScope / AI Studio (all refused) |
 | granite-docling-258m | heavy | owner kit (subset) | Hugging Face only; GPU |
 | glm-ocr | heavy | owner kit (subset) | Hugging Face only; GPU |
 | paddleocr-vl-1.8 (model via transformers, whole page) | heavy | owner kit (subset) | Hugging Face only; GPU |
-| paddleocr-vl-1.8-pipeline (official pipeline) | heavy | owner kit, **skipped until D1** | as above, plus LGPL dependencies |
+| paddleocr-vl-1.8-pipeline (official pipeline) | heavy | **dropped** (D1, E23) | LGPL dependencies |
 | florence2-base, florence2-large | heavy | owner kit (subset) | Hugging Face only; GPU |
 | dropped | - | none | all licences clear |
 
@@ -106,10 +300,13 @@ What was checked in the sandbox for the readers that could not run here: PaddleO
 `PPStructureV3(engine="onnxruntime")` and `PaddleOCRVL(pipeline_version="v1.8",
 engine="transformers")` **without paddlepaddle installed**, up to the model download (which the
 proxy refused on all four PaddleX sources). Every reader's output mapping is unit-tested on
-synthetic model output. None of the owner-kit readers has been run on a real model: their first
-real run is the owner's (the kit runs one page first and stops that candidate on failure).
+synthetic model output. None of the owner-kit readers had been run on a real model in part 1; part 1b
+did that, one page each, and fixed what broke.
 
 ## Dev results so far
+
+**The invoice rows below are too high for both readers.** All 45 invoice pages are FATURA, whose
+ground truth repeats most of each page's text (part 1b, D5). The "ALL" rows include them.
 
 Two readers ran in the sandbox on the **full dev split** (522 pages: 297 on O4-clear datasets and
 own photos, 225 on evaluation-only datasets, reported apart per E11), CPU only, 2 cores. Columns
@@ -223,9 +420,10 @@ The full step-by-step and the options are in `research/bakeoff/README.md`. What 
 1. Installs uv 0.13.15 (MIT/Apache-2.0, from PyPI) into `eval\.data\bakeoff\tools`, unless uv
    is already on PATH, and uses it to install a private **Python 3.13** into
    `eval\.data\bakeoff\python` (python-build-standalone, from GitHub). The owner's Python 3.14
-   and PATH are not touched. Why 3.13: paddlepaddle 3.3.1 has no 3.14 wheels, and parts of the ML
-   stack lag. The runner itself runs on 3.14 and needs only `research\eval\requirements.txt`.
-2. Creates three environments (RapidOCR; docTR; one shared by the four transformers readers) from
+   and PATH are not touched. Why 3.13: the pinned packages were chosen and
+   tested on it. The runner itself runs on 3.14 and needs only `research\eval\requirements.txt`.
+2. Creates four environments (RapidOCR; Paddle's ONNX models; docTR; one shared by the four transformers
+   readers) from
    the pinned `requirements.txt` files. For PyTorch, `uv pip install --torch-backend auto` picks the
    CUDA build that matches the NVIDIA driver. The resolved package list is saved per candidate.
 3. Downloads pinned weights into `eval\.data\bakeoff\models` (`--fetch-only`). Hugging Face
@@ -245,58 +443,31 @@ are skipped, so after Ctrl+C or a reboot the same command continues. This was ex
 sandbox: the direct PP-OCRv6 small run was stopped by the sandbox's 30-minute background limit at
 351 pages, and the kit then installed its own environment and finished the remaining 171.
 **Dry run:** `--dry-run` lists environments, packages, weights, page counts and estimates, and
-changes nothing. With the defaults (candidates behind D1 skipped) it estimates about **7 hours** of
-reading: about 1 h for the fast path and about 6 h for the generative models on the subset.
+changes nothing. Estimates, now from the smoke test, are in the part 1b section.
 
-| candidate | device | pages | est. s/page | est. VRAM | est. download |
-|---|---|---|---|---|---|
-| ppocrv6-tiny / small / medium-rapidocr | CPU | 522 | 0.6 / 1.5 / 4 | - | 20 / 30 / 140 MB |
-| doctr | GPU | 522 | 0.8 | 3 GB | 350 MB |
-| ppstructurev3-ppocrv6-tiny/small/medium (D1) | CPU (ONNX) | 522 | 6 / 7 / 10 | - | 900 MB shared + 60-150 MB |
-| florence2-base / large | GPU | 120 | 6 / 10 | 2 / 4 GB | 0.5 / 1.6 GB |
-| granite-docling-258m | GPU | 120 | 45 | 4 GB | 0.5 GB |
-| glm-ocr | GPU | 120 | 60 | 7 GB | 2.7 GB |
-| paddleocr-vl-1.8 (model alone, whole page) | GPU | 120 | 60 | 7 GB | 2 GB |
-| paddleocr-vl-1.8-pipeline (D1) | GPU | 120 | 40 | 8 GB | 2.3 GB |
+**Not tested in part 1** (no Windows machine and no GPU there): everything specific to Windows or the
+GPU. Part 1b tested it. If a candidate fails in the full run, only that candidate stops; send its
+`fetch.log` or `reader.log` from `eval\.data\bakeoff\runs\<name>\` (no page text is printed; set
+`IRIS_READER_TRACEBACK=1` for full tracebacks).
 
-These estimates are rough (model sizes and published speeds, not measured on that PC). All are
-well inside 16 GB of VRAM (O5).
+## Decisions
 
-**Untested parts of the kit** (no Windows machine and no GPU here): `uv python install` and
-`--torch-backend auto` on Windows, the Windows peak-memory call (ctypes `GetProcessMemoryInfo`),
-`nvidia-smi` polling, and every GPU and Hugging Face reader on a real model. Each candidate's
-one-page self-test stops only that candidate on failure, and the logs are in
-`eval\.data\bakeoff\runs\<name>\`. If a candidate fails, send its `fetch.log` or `reader.log`
-(no page text is printed; set `IRIS_READER_TRACEBACK=1` for full tracebacks).
+D1-D4 and D6 were settled on 15 Dec 2026:
 
-## Decision needed
+| | question | answer | recorded in |
+|---|---|---|---|
+| D1 | LGPL dependencies of paddleocr/paddlex | not installed; Paddle's official ONNX files run directly; the PaddleOCR-VL pipeline is dropped | E23 |
+| D2 | RapidOCR's ONNX files as PP-OCRv6 evidence | accepted as preliminary; Paddle's official files run beside them | E24 |
+| D3 | docTR weights licence | accepted as Apache-2.0 | E25 |
+| D4 | NVIDIA's CUDA runtime in PyTorch | allowed for research runs on the owner's PC only; never shipped | E26 |
+| D6 | LGPL libraries inside permissively licensed wheels | accepted for research runs only; never shipped | E27 |
 
-- **D1: LGPL dependencies of paddleocr/paddlex (research only).** Any install of `paddleocr`
-  3.8.0 pulls `python-bidi` (LGPL, via `paddlex[ocr-core]`), and the `doc-parser` extra adds
-  `crc32c` (LGPL-2.1+, via Baidu's `bce-python-sdk`) and `cssutils`/`encutils` (LGPL-3.0+, via
-  `premailer`). E14 judged an LGPL package not O4-clear. These would be research-only reader
-  dependencies, never part of the engine: the engine would load the official PP-OCRv6 and
-  PP-StructureV3 ONNX files with ONNX Runtime directly. Options: (a) allow them for research
-  readers on the owner's PC only (then run with `--allow-lgpl-research-deps`); (b) refuse, and
-  part 2 writes a PP-StructureV3 reader that loads the official `*_onnx` models with onnxruntime
-  directly (no paddlex); (c) refuse and drop PP-StructureV3 and the PaddleOCR-VL pipeline. Until
-  decided, the kit skips `ppstructurev3-*` and `paddleocr-vl-1.8-pipeline`.
-- **D2: RapidOCR's ONNX as the PP-OCRv6 runtime in the bake-off.** The PP-OCRv6 det/rec numbers
-  come from RapidOCR's conversions (pinned by SHA-256), not Paddle's own `*_onnx` files. Paddle's
-  official files are used only inside PP-StructureV3 (D1). Confirm that this is acceptable as
-  "PP-OCRv6" evidence, or ask for a byte comparison with the official ONNX files on the owner's
-  run.
-- **D3: docTR weights licence.** No separate licence is stated for the pretrained weights. The
-  project is "Distributed under the Apache 2.0 License" (README) and publishes the weights itself.
-  I treat them as Apache-2.0. Confirm.
-- **D4: NVIDIA CUDA runtime in PyTorch's CUDA wheels.** It is free of charge but not open source
-  (NVIDIA licence), installed only on the owner's PC for research runs, and never shipped. Confirm
-  that it fits "free software only" (O5). The alternative is CPU-only PyTorch, which is too slow
-  for the generative models.
+Open: **D5**, the FATURA ground truth (part 1b section).
+
 - **Acceptance line of issue #2:** not met in part 1, by design (no held-out run, no finalists,
   no recommendation yet). The dev results above are for two readers only.
 
-## Checks
+## Checks (part 1; part 1b's are in its section)
 
 | check | result |
 |---|---|
@@ -320,12 +491,12 @@ unit-tested on synthetic output); PP-OCRv6 tiny and medium; the kit on Windows (
 
 ## Files
 
-- `research/readers/_common/irisdoc.py`, `vlm.py`: shared reader helpers (E20).
+- `research/readers/_common/irisdoc.py`, `vlm.py`, `paddle_onnx.py` (part 1b): shared reader helpers
+  (E20, E23).
 - `research/readers/<name>/reader.py` + `requirements.txt`: `rapidocr_ppocrv6`, `ppstructurev3`,
-  `doctr`, `granite_docling`, `glm_ocr`, `paddleocr_vl` (+ `requirements-pipeline.txt`),
-  `florence2`; tests in `research/readers/tests/`.
+  `ppocrv6_onnx` (part 1b), `doctr`, `granite_docling`, `glm_ocr`, `paddleocr_vl`, `florence2`; tests in `research/readers/tests/`.
 - `research/bakeoff/bakeoff.py`, `candidates.json`, `subset-dev-wo002.json`, `README.md`: the
-  run kit (E21, E22).
+  run kit (E21, E22); `compare_ppocrv6.py` (part 1b, E24).
 - `research/eval/iris_eval/score.py`, `run_reader.py`: additive `--page-list`; test
   `research/eval/tests/test_page_list.py`; `eval/README.md` one paragraph.
-- `docs/DECISIONS.md` (E20-E22, proposed), `docs/MODULES.md` (readers, runner, `--page-list`).
+- `docs/DECISIONS.md` (E20-E22, proposed; E23-E26, part 1b), `docs/MODULES.md` (readers, runner, `--page-list`).

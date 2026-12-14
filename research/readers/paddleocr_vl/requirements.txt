@@ -5,3 +5,6 @@ transformers==5.27.1
 huggingface-hub==2.7.0
 Pillow==12.3.0
 torch==2.15.0
+# GLM-OCR's processor needs torchvision (BSD-3-Clause); it is in all four files, which are identical,
+# so the kit installs one environment for the transformers readers.
+torchvision==0.29.2

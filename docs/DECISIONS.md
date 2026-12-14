@@ -360,3 +360,47 @@ interpreter, such as the Microsoft Store alias), whereas `py -m pip` ignores the
 line both use the launcher's default. The check makes any remaining mismatch self-explaining.
 Exit code 4 is new and distinct from 1 (usage), 2 (manifest or private folder) and 3 (some
 datasets failed).
+
+## WO-002 part 1 decisions (coding agent, 14 Dec 2026; for orchestrator review)
+
+### E20: Bake-off readers run out of process, each in its own environment
+**Rule.**
+- One reader per candidate in `research/readers/<name>/reader.py`, run with the Python of its own
+  virtual environment; the readers share only `_common/irisdoc.py` (standard library) and, for
+  transformers readers, `_common/vlm.py`. The harness scores their output files; it never imports
+  a model package.
+- Each reader pins its packages (`requirements.txt`) and its weights: SHA-256 where the files are
+  known in advance (RapidOCR's ONNX files, docTR's hash-named files), a Hugging Face commit where
+  one was readable from here, otherwise the downloaded commit and every file's SHA-256 recorded at
+  download (PaddleX, PaddleOCR-VL-1.8). The full resolved package set is saved with every run.
+- Hugging Face weights are downloaded only if the repository's licence tag is on the O4 list.
+  Reading runs with model hubs offline (`HF_HUB_OFFLINE=1`); readers send nothing anywhere (O2).
+- Declared confidence threshold: the library's own drop threshold where it has one (RapidOCR and
+  PaddleOCR: 0.5), else the harness default 0.5. Readers keep every recognised line (drop
+  threshold 0) so doubtful text is flagged, not silently omitted. Thresholds are never tuned on
+  our data.
+- Generative readers (Granite-Docling, GLM-OCR, PaddleOCR-VL, Florence-2) decode greedily and give
+  each word the lowest probability of the tokens that produced it. A reader whose model exposes
+  no confidence (the PaddleOCR-VL pipeline) reports none, so all its errors count as silent (E3).
+**Why.** The candidates' dependency trees conflict (PyTorch builds, ONNX Runtime, PaddleX's
+pins), and E7's silent-error metric needs a declared threshold and real confidences.
+
+### E21: Fixed dev subset `iris-wo002-subset/1` for slow candidates
+**Rule.** Per (dataset, category), dev pages ranked by
+`sha256("iris-wo002-subset/1:<dataset>:<key>")`, first 10 (120 pages in the 14 Dec 2026 export,
+10 of them owner photos). Generative candidates run on the subset; every candidate is also scored
+on it, so all are compared on the same pages. Public page IDs are frozen in
+`research/bakeoff/subset-dev-wo002.json`; owner photos are chosen by the rule at run time.
+`score.py`/`run_reader.py` `--page-list` restricts a run to such a list (pages not on it are not
+counted as missing).
+**Why.** A 0.3-1B generative model at 30-60 s per page would need 5-9 hours per candidate for all
+522 dev pages; the task allows a fixed, seeded, recorded subset.
+
+### E22: The owner's GPU kit installs its own Python 3.13 with uv
+**Rule.** `research/bakeoff/bakeoff.py` runs on the owner's Python 3.14 and installs uv 0.13.15
+(MIT/Apache-2.0) and a private Python 3.13 under `eval/.data/bakeoff/`; readers run in 3.13
+environments. PyTorch's CUDA build is chosen by `uv pip install --torch-backend auto`. A dry run
+prints the plan; reruns resume. Candidates behind an open decision are skipped unless their
+`--allow-...` flag is given.
+**Why.** paddlepaddle 3.3.1 has no Python 3.14 wheels (PyPI, checked 14 Dec 2026) and the owner
+asked for one command with free software only.

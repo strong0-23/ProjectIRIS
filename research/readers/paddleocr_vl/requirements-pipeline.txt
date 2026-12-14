@@ -1,0 +1,6 @@
+# PaddleOCR-VL-1.8 official pipeline (variant "pipeline"), transformers engine, no paddlepaddle.
+# Decision needed before use: paddleocr/paddlex pull LGPL packages (python-bidi, crc32c via
+# bce-python-sdk, cssutils/encutils via premailer); see docs/reports/wo002-bake-off-part1.md.
+paddleocr[doc-parser]==3.8.0
+transformers==5.27.1
+torch==2.15.0

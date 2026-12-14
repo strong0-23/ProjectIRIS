@@ -138,3 +138,27 @@ Contract changes in WO-006 (additive): new module `iris_eval.preflight`; the wra
 `eval/prepare.py`, `private.py`, `run_reader.py`, `score.py` and `export_dev.py` check their
 packages at start-up and exit with 4 and a message when one is missing (E19); no `eval/*.py` script
 has a `#!` line.
+
+## Bake-off readers and runner (research/readers, research/bakeoff; WO-002)
+
+Research-only; never imported by the engine. Each candidate model has a stand-alone reader that
+runs in its own virtual environment, so their dependencies (PyTorch, ONNX Runtime, PaddleOCR)
+never meet the harness or each other.
+
+| Module | Job | Contract |
+|---|---|---|
+| `readers/_common/irisdoc` | **standard library only**: document building, page loop (resume, timing without model load, process peak memory, failures by page ID and exception type only), HTML/Markdown table and text parsing, DocTags and Florence-2 region parsing, per-character confidence from token probabilities | `run_pages(info, load, read, args, extra?) -> 0 or 3`; `read(image) -> (width, height, blocks)`; `markup_blocks(s, char_conf?)`, `doctags_blocks(s, w, h, char_conf?)`, `html_tables(html)`, `florence_regions(s)` |
+| `readers/_common/vlm` | transformers generation with greedy decoding and the chosen token's probability per step; incremental detokenisation; Hugging Face download at a pinned revision after an O4 licence-tag check | `fetch(repo, revision, models_dir) -> (path, models)`, `generate(model, inputs, tokenizer, max_new_tokens) -> (text, char_conf, n_tokens)` |
+| `readers/<name>/reader.py` | one candidate: `rapidocr_ppocrv6` (PP-OCRv6 ONNX), `ppstructurev3`, `doctr`, `granite_docling`, `glm_ocr`, `paddleocr_vl`, `florence2`; pinned `requirements.txt` beside it | CLI: `--pages <jsonl> --out <dir> --device cpu|cuda --models-dir <dir> [--variant] [--fetch-only] [--limit]`; writes `<out>/<dataset>/<key>.json`, `reader.json`, `failures.jsonl` |
+| `bakeoff/bakeoff.py` | the run kit: uv-managed Python 3.13 environments, weights fetch, reading (model hubs offline), scoring on the candidate's pages and the subset, one-screen summary, results and predictions zips | `py -3.14 research\bakeoff\bakeoff.py [--dry-run] [--only] [--full|--subset]` (research/bakeoff/README.md) |
+| `bakeoff/candidates.json` | candidate list: reader, variant, requirements, device, pages (`full`/`subset`), estimates, `needs_decision` | schema `iris-bakeoff-candidates/1` |
+| `bakeoff/subset-dev-wo002.json` | the public page IDs of the fixed dev subset (rule `iris-wo002-subset/1`) | schema `iris-page-subset/1` |
+
+Every reader document carries `source.confidenceThreshold` (the reader's declared threshold),
+`source.models[]` with sizes and SHA-256, `source.peakMemoryBytes` (process high-water mark) and,
+for GPU readers, `source.peakGpuMemoryBytes`; the harness ignores fields it does not read.
+
+Contract change in WO-002 (additive): `eval/score.py` and `eval/run_reader.py` take
+`--page-list <jsonl>` (lines with `dataset` and `key`) and then score or read only those pages;
+`results.json` records `run.page_list` (file name and page count). New functions
+`iris_eval.score.load_page_list(path)` and `filter_entries(entries, page_list)`.

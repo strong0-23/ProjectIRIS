@@ -105,7 +105,9 @@ On Windows write `py` for `python` and `\` for `/`; nothing else changes. The sc
 set their own module path, so no `PYTHONPATH` is needed (`python -m iris_eval.<module>` still
 works for developers who set it).
 
-`score` writes `results.json` (schema `iris-results/1`) and `summary.md`. Add
+`score` writes `results.json` (schema `iris-results/1`) and `summary.md`. `--page-list <file>`
+(JSON lines with `dataset` and `key`, as written by the WO-002 bake-off runner) restricts
+`run_reader.py` and `score.py` to those pages, e.g. a fixed subset. Add
 `--private-dir <folder>` to `run_reader.py` and `score.py` to include your own photos (it implies
 `--private`; `--private` alone uses `OCR_PRIVATE_DATA`).
 

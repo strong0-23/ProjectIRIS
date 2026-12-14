@@ -1,0 +1,6 @@
+# docTR 1.2.0 on PyTorch. torch/torchvision are installed by the kit from the PyTorch index that
+# matches the GPU driver (uv --torch-backend=auto); versions pinned here. Licences (O4), checked on
+# PyPI 14 Dec 2026 for the resolved set: all Apache-2.0 / BSD / MIT / ISC / MPL-2.0 (tqdm).
+python-doctr==1.2.0
+torch==2.15.0
+torchvision==0.29.2

@@ -1,0 +1,7 @@
+# PP-StructureV3 + PP-OCRv6 on ONNX Runtime (no paddlepaddle). Top-level pins; the kit records the
+# full resolved set (uv pip freeze) next to the results. Licences (O4): paddleocr Apache-2.0,
+# paddlex Apache-2.0, onnxruntime MIT. Decision needed before use (WO-002 part-1 report, D1):
+# paddleocr/paddlex pull LGPL packages (python-bidi, crc32c, cssutils, encutils); the other 94 of
+# the 98 packages installed in the sandbox (Python 3.13, 14 Dec 2026) are O4-clear.
+paddleocr[doc-parser]==3.8.0
+onnxruntime==1.32.0

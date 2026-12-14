@@ -1,0 +1,87 @@
+# Model bake-off runner (WO-002)
+
+One command runs every bake-off candidate on the development split and scores it. The readers are
+in `research/readers/<name>/`; the candidate list, with estimates, is `candidates.json`.
+
+## On the owner's Windows PC
+
+You need: the repository (`git pull`), the dev data already fetched and prepared on this PC (the
+same steps as eval/README.md, "On the owner's Windows PC", steps 1-5), an NVIDIA driver, about
+**25 GB** free disk (Python, PyTorch with CUDA, model weights) and an internet connection.
+Nothing here costs money.
+
+1. Open **Command Prompt** in the repository folder:
+   ```
+   cd %USERPROFILE%\Documents\ProjectIRIS
+   git pull
+   ```
+2. See the plan first (installs, downloads, estimated time per candidate; changes nothing):
+   ```
+   py -3.14 research\bakeoff\bakeoff.py --dry-run --private-dir D:\IRIS-private
+   ```
+3. Run it (it takes several hours; leave the PC on; it is safe to stop with Ctrl+C and run the
+   same command again later, it continues where it stopped):
+   ```
+   py -3.14 research\bakeoff\bakeoff.py --private-dir D:\IRIS-private
+   ```
+   Replace `D:\IRIS-private` with your photo folder, or leave `--private-dir` out.
+4. At the end it prints one screen of results and the paths of two zip files in
+   `eval\.data\bakeoff\`: `bakeoff-results-<date>.zip` (numbers and page IDs) and
+   `bakeoff-predictions-dev-<date>.zip` (predicted text of public development pages). Send both
+   to the orchestrator. Never commit or publish them.
+
+If a script says a package is missing, run the install line it prints (eval/README.md, "If a
+command says a package is missing").
+
+### What the command does on your PC
+
+- Installs **uv** 0.13.15 (a free Python package manager, MIT/Apache-2.0, from PyPI) into
+  `eval\.data\bakeoff\tools`, unless `uv` is already installed.
+- Uses uv to install **Python 3.13** into `eval\.data\bakeoff\python` (a private copy, downloaded
+  from the python-build-standalone project on GitHub; it does not touch your Python 3.14 or your
+  PATH). The readers need 3.13 because paddlepaddle and parts of the ML stack have no 3.14 wheels
+  yet; this script itself runs on your 3.14.
+- Creates three virtual environments in `eval\.data\bakeoff\venvs` (RapidOCR, docTR, and one
+  shared by the transformers readers) and installs each reader's pinned `requirements.txt`. For
+  PyTorch readers, uv picks the CUDA build of PyTorch that matches your NVIDIA driver
+  (`--torch-backend auto`); PyTorch's CUDA build includes NVIDIA's CUDA runtime libraries
+  (free, under NVIDIA's licence).
+- Downloads the pinned model weights into `eval\.data\bakeoff\models` (from Hugging Face,
+  ModelScope, doctr-static.mindee.com and GitHub). A Hugging Face repository is downloaded only
+  if its licence tag is on the O4 list; every file's size and SHA-256 is recorded.
+- Reads the pages with model-hub access switched off (`HF_HUB_OFFLINE=1`). Your photos are read
+  from the clean copies (no EXIF, no GPS) as usual; nothing is uploaded anywhere.
+- Scores each candidate with `eval\score.py` on its pages and on the fixed subset.
+
+Everything lives in `eval\.data\bakeoff\` (git-ignored). To remove it all, delete that folder.
+
+### Options
+
+| option | what it does |
+|---|---|
+| `--dry-run` | print the plan and estimates, change nothing |
+| `--list` | list the candidates |
+| `--only a,b` | run only these candidates |
+| `--full` / `--subset` | every candidate on every dev page / on the subset only (default: as in `candidates.json`) |
+| `--allow-lgpl-research-deps` | also run the PaddleOCR-pipeline candidates (needs the orchestrator's decision first) |
+| `--include-private-predictions` | add your own photos' predicted text to the predictions zip (off by default) |
+| `--work <folder>`, `--data-dir <folder>` | other working or data folder |
+
+There is no option for held-out pages: finalists are run on held-out later, by a separate step.
+
+## Pages
+
+`full` is every dev page. `subset` is rule `iris-wo002-subset/1`: per (dataset, category), pages
+ranked by `sha256("iris-wo002-subset/1:<dataset>:<key>")`, first 10; content-blind, the same pages
+for every candidate. `subset-dev-wo002.json` lists the public pages (120 in the dev export, 110
+public); your own photos are chosen by the same rule at run time and are not listed. The slow
+generative candidates run on the subset; every candidate is also scored on it, so all can be
+compared on the same pages.
+
+## Reader protocol
+
+`<venv python> research/readers/<name>/reader.py --pages <jsonl> --out <folder> --device cpu|cuda
+--models-dir <folder> [--variant v] [--fetch-only] [--limit n]` writes
+`<out>/<dataset>/<key>.json` (one IRIS document per page), `<out>/reader.json` (models with sizes
+and SHA-256, settings, load time, peak memory) and `<out>/failures.jsonl` (page IDs and exception
+type only). See `research/readers/_common/irisdoc.py`.

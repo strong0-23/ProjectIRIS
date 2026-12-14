@@ -265,6 +265,26 @@ def collect_entries(datasets: list[str], private: bool, split: str,
     return entries
 
 
+def load_page_list(path: Path) -> set[tuple[str, str]]:
+    """A page list: JSON lines with ``dataset`` and ``key`` (other fields ignored), as written by
+    ``research/bakeoff`` (WO-002). Returns the (dataset, key) pairs."""
+    out: set[tuple[str, str]] = set()
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                e = json.loads(line)
+                out.add((str(e["dataset"]), str(e["key"])))
+    return out
+
+
+def filter_entries(entries: list[IndexEntry], page_list: Path | None) -> list[IndexEntry]:
+    """Keep only the pages on ``page_list`` (all pages when it is None)."""
+    if page_list is None:
+        return entries
+    keep = load_page_list(page_list)
+    return [e for e in entries if (e.dataset, e.key) in keep]
+
+
 def run_scoring(
     entries: list[IndexEntry], predictions: Path, threshold: float | None
 ) -> tuple[list[dict[str, Any]], float]:
@@ -298,6 +318,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--conf-threshold", type=float, default=None)
     ap.add_argument("--reader-name", default=None)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--page-list", type=Path, default=None,
+                    help="score only these pages (JSON lines with dataset and key), e.g. a fixed subset")
     a = ap.parse_args(argv)
     if a.split == "heldout" and not a.heldout_ok:
         print(f"refusing to score held-out without {HELDOUT_FLAG} (E2: held-out is for reporting only)",
@@ -309,7 +331,8 @@ def main(argv: list[str] | None = None) -> int:
     except PrivateDataError as exc:
         print(f"score: {exc}", file=sys.stderr)
         return 1
-    entries = collect_entries(a.dataset, private, a.split, a.private_category, private_dir)
+    entries = filter_entries(collect_entries(a.dataset, private, a.split, a.private_category, private_dir),
+                             a.page_list)
     if not entries:
         print("no pages to score (prepare a dataset, or give --private-dir <folder>)", file=sys.stderr)
         return 1
@@ -323,6 +346,8 @@ def main(argv: list[str] | None = None) -> int:
         "splits": [a.split],
         "datasets": a.dataset + (["private"] if private else []),
     }
+    if a.page_list is not None:
+        run["page_list"] = {"file": a.page_list.name, "pages": len(entries)}
     aggs = aggregate_all(pages)
     a.out.mkdir(parents=True, exist_ok=True)
     with (a.out / "results.json").open("w", encoding="utf-8") as f:

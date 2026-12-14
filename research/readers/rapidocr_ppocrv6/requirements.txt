@@ -1,0 +1,26 @@
+# PP-OCRv6 via RapidOCR (ONNX Runtime, CPU). Licences (O4): rapidocr Apache-2.0, onnxruntime MIT,
+# numpy BSD-3-Clause, opencv-python-headless Apache-2.0, pyclipper MIT, shapely BSD-3-Clause, Pillow MIT-CMU,
+# PyYAML MIT, omegaconf BSD-3-Clause, tqdm MPL-2.0 AND MIT, requests Apache-2.0, colorlog MIT, six MIT,
+# certifi MPL-2.0, charset-normalizer MIT, flatbuffers Apache-2.0, idna BSD-3-Clause, packaging Apache-2.0 OR BSD-2-Clause,
+# protobuf BSD-3-Clause, urllib3 MIT. No copyleft beyond MPL-2.0 (file-level), no field-of-use or revenue terms.
+# Versions as resolved and run in the sandbox (Python 3.13, Linux) on 14 Dec 2026.
+certifi==2026.11.20
+charset-normalizer==3.5.3
+colorlog==6.12.0
+flatbuffers==26.12.11
+idna==3.22
+numpy==2.5.5
+omegaconf==2.4.0
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+packaging==26.4
+pillow==13.0.0
+protobuf==7.37.0
+pyclipper==1.4.0
+PyYAML==6.0.4
+rapidocr==3.10.1
+requests==2.34.2
+shapely==2.2.0
+six==1.17.0
+tqdm==4.70.1
+urllib3==2.8.0

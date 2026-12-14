@@ -16,6 +16,17 @@ The agents execute; the orchestrator decides and reviews. Within the orchestrato
 detailed review and brings the owner a short summary of every finished task. The owner can step in
 on any of them.
 
+## Where the agents run (from 15 Dec 2026)
+
+- **Coding agent:** a Claude Code session on the owner's Windows PC, in his clone of the repo, so it
+  has his GPU and normal internet. It may run `git fetch` and `git switch` to the task's branch, and
+  never commits or pushes. It writes its hand-back to `eval/.data/handback/<task>.md` (git-ignored),
+  where the orchestrator reads it through the folder link to the PC.
+- **Git agent and orchestrator review:** in the planning chat's cloud workspace. The orchestrator
+  copies the changed files from the PC, normalises line endings, re-runs the checks, and the Git
+  agent commits, pushes and opens or updates the PR.
+- Held-out pages on the PC are never opened by any agent; only the runner scores them.
+
 ## The cycle
 
 ```

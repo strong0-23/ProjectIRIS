@@ -24,7 +24,7 @@ from pathlib import Path
 from .gt import CATEGORIES
 from .private import PRIVATE_DIR_HELP, PrivateDataError, require_private_root
 from .readers import get_reader
-from .score import HELDOUT_FLAG, collect_entries
+from .score import HELDOUT_FLAG, collect_entries, filter_entries
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(HELDOUT_FLAG, action="store_true", dest="heldout_ok")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--limit", type=int, default=None, help="first N pages only (smoke tests)")
+    ap.add_argument("--page-list", type=Path, default=None,
+                    help="read only these pages (JSON lines with dataset and key), e.g. a fixed subset")
     a = ap.parse_args(argv)
     if a.split == "heldout" and not a.heldout_ok:
         print(f"refusing to run on held-out without {HELDOUT_FLAG} (E2)", file=sys.stderr)
@@ -49,7 +51,8 @@ def main(argv: list[str] | None = None) -> int:
     except PrivateDataError as exc:
         print(f"run_reader: {exc}", file=sys.stderr)
         return 1
-    entries = collect_entries(a.dataset, private, a.split, a.private_category, private_dir)
+    entries = filter_entries(collect_entries(a.dataset, private, a.split, a.private_category, private_dir),
+                             a.page_list)
     if a.limit is not None:
         entries = entries[: a.limit]
     if not entries:

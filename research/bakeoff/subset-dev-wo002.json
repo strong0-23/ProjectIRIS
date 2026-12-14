@@ -1,0 +1,187 @@
+{
+ "schema": "iris-page-subset/1",
+ "rule": "iris-wo002-subset/1",
+ "per_group": 10,
+ "split": "dev",
+ "created": "2026-12-14",
+ "description": "WO-002 fixed dev subset: per (dataset, category), pages ranked by sha256('iris-wo002-subset/1:<dataset>:<key>'), first 10. Content-blind. The owner's own photos are chosen by the same rule at run time and are not listed here (their keys are file names).",
+ "private_pages_in_sandbox_export": 10,
+ "groups": [
+  {
+   "dataset": "bln600",
+   "category": "book-or-scanned-pages",
+   "keys": [
+    "3200807900",
+    "3200810779",
+    "3206245335",
+    "3200810276",
+    "3206247301",
+    "3200810651",
+    "3200808393",
+    "3200810202",
+    "3206202140",
+    "3206260986"
+   ]
+  },
+  {
+   "dataset": "cord-v2",
+   "category": "receipts",
+   "keys": [
+    "validation_091",
+    "validation_023",
+    "test_088",
+    "test_036",
+    "validation_007",
+    "validation_061",
+    "validation_034",
+    "test_025",
+    "validation_013",
+    "validation_025"
+   ]
+  },
+  {
+   "dataset": "doclaynet",
+   "category": "letters-and-reports",
+   "keys": [
+    "55d1622feb43dde01fa7a96816b7c934a4ba6d26416acb9e32c3c43f406ed9db",
+    "18e088ed25316b4885074914b44cbb1c4a04ae438c33659e4fc4f7a8436a3d78",
+    "37fa45986db7a6be6cf8cada522d6ea68ed9ce476e9db46daeb1d5a83406afdd",
+    "ce68ea1db9f2cc76ebff610f1936fc058c220fae55430db9b9dbb1bcb1d7221d",
+    "ab3399d5999628741761fa5779fe343332a49daa42f4015ea93129634b032dc0",
+    "dfe5c48046c9cf360f66c30f7b920c54490f57561f0448e47dba91ac293ed397",
+    "5480419ff3c90278020b66799b1fea4c71b932c867306e9c520f14acd04ad9e2",
+    "a5778f4eb078bf886252cdc9f81067ecd7ca1c126aaf9f19f70e6c4de4b7cb3a",
+    "c9040ec530007bffbf04b7f4b62cb438676299704f31fc5a8378b14e7dbf4a9f",
+    "9e9ac9cf2b35c4c40127e805a05df2cd7434a18614b75a45e9a5a251ff570cc2"
+   ]
+  },
+  {
+   "dataset": "fatura",
+   "category": "invoices",
+   "keys": [
+    "Template2_Instance135",
+    "Template42_Instance39",
+    "Template23_Instance164",
+    "Template49_Instance124",
+    "Template18_Instance7",
+    "Template5_Instance104",
+    "Template6_Instance170",
+    "Template42_Instance7",
+    "Template48_Instance108",
+    "Template26_Instance199"
+   ]
+  },
+  {
+   "dataset": "funsd",
+   "category": "forms",
+   "keys": [
+    "88547278_88547279",
+    "00836816",
+    "85201976",
+    "91361993",
+    "0013255595",
+    "0001476912",
+    "71108371",
+    "82491256",
+    "0071032790",
+    "80718412_8413"
+   ]
+  },
+  {
+   "dataset": "omnidocbench",
+   "category": "book-or-scanned-pages",
+   "keys": [
+    "exam_paper_en-file-putnam-archive_2001_Solutions_2001s_page_002.png",
+    "jiaocaineedrop_jiaocai_needrop_en_453.jpg",
+    "newspaper_fe5ed29024932fad071afc53807b16ba_4.jpg",
+    "page-d4fe8fcc-37e2-4ac1-9ae2-7d00ac937937.png",
+    "exam_paper_en-file-putnam-archive_2013_Problems_2013_page_002.png",
+    "exam_paper_en-file-putnam-archive_2006_Solutions_2006s_page_007.png",
+    "newspaper_The_Times_UK_0801_magazinesclubnew_page_001.png",
+    "color_textbook_zhonggaokao_\u5c0f\u5b66_KET\u542c\u8bf4\u8bfb\u5199\u9010\u9879\u7a81\u7834_KET\u542c\u8bf4\u8bfb\u5199\u9010\u9879\u7a81\u7834\u4e4b\u8f7b\u677e\u641e\u5b9aKET\u5199\u4f5c25\u5206__10\u8bb2_\u891a\u8fde\u4e00__\u7b2c04\u8bb2\u7b2c\u56db\u8bfeKET\u5206\u7c7b\u8bcd\u6c47\u8bad\u7ec3\u4e8c_\u7b2c\u56db\u8bfeKET\u5206\u7c7b\u8bcd\u6c47\u8bad\u7ec3\u4e8c_page_003.png",
+    "exam_paper_en-file-putnam-archive_2015_Solutions_2015s_page_005.png",
+    "color_textbook_zhonggaokao_\u5c0f\u5b66_13.\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed_4-5\u5e74\u7ea7__\u4eba\u6559\u65b0\u8d77\u70b9\u4e94\u5e74\u7ea7\u82f1\u8bed\u4e0a\u518c_\u8bfe\u672c_\u4eba\u6559\u65b0\u8d77\u70b9\u82f1\u8bed5A\u7535\u5b50\u8bfe\u672c_page_006.png"
+   ]
+  },
+  {
+   "dataset": "omnidocbench",
+   "category": "letters-and-reports",
+   "keys": [
+    "page-60d560a3-cd92-4b7d-b6c5-f0d6ce6dc3f1.png",
+    "docstructbench_llm-raw-scihub-o.O-ajhb.10190.pdf_5.jpg",
+    "docstructbench_llm-raw-scihub-o.O-j.chroma.2005.08.021.pdf_7.jpg",
+    "page-776044e4-c33c-420d-84a8-acbffad569bd.png",
+    "jiaocaineedrop_Chap11.pdf_10.jpg",
+    "yanbaor2_yanbaoPPT_5627.jpg",
+    "docstructbench_llm-raw-scihub-o.O-ceat.200600410.pdf_8.jpg",
+    "docstructbench_llm-raw-scihub-o.O-hyp.1040.pdf_9.jpg",
+    "docstructbench_llm-raw-scihub-o.O-hup.777.pdf_7.jpg",
+    "magazine_TheEconomist.2023.12.09_page_009.png"
+   ]
+  },
+  {
+   "dataset": "omnidocbench",
+   "category": "screenshots",
+   "keys": [
+    "PPT_session_10_page_028.png",
+    "PPT_EnglishtoAmericanTransition_page_005.png",
+    "PPT_lay_linalg5_01_05_page_008.png",
+    "PPT_LEP_power_point_presentation-English-FINAL-10-31-07_page_015.png",
+    "PPT_session_10_page_022.png",
+    "PPT_PresentationSpecification_page_025.png",
+    "PPT_CalculusReview_page_033.png",
+    "PPT_13_fallacies_LALT2012_page_001.png",
+    "yanbaopptmerge_yanbaoPPT_1120.jpg",
+    "PPT_ch7_page_028.png"
+   ]
+  },
+  {
+   "dataset": "pubtabnet-final-eval",
+   "category": "tables",
+   "keys": [
+    "e5abe3d8cf21356b3e8c4bb31f7d6f4d44047e304e7dabf387d8e3e2c30a05be.png",
+    "fd1de28386493670a6192672bcb2dd67df0403de3e1425e3bde6c9efdb9218f2.png",
+    "3bf776b13e660a500fa695cebd45256e528fe83aeeeacdc9c40389c34a4569b1.png",
+    "d279aa5ffa2b2e761b34544e5f211e74019e93ac1c4a06ffe0bb2aab8879a91c.png",
+    "0edfbf23bde84ecccb59387786cf2def27d7fa579bfb2a3f9cfbc0c6e1417b15.png",
+    "9a326cc67b546bc503ff1e89e55ed9a1f719bcbd7c1487e3d7c132f323894e36.png",
+    "a71bf353944f4b75210260f37f2fbef1bfc8278797999e067a25a6251e8ee037.png",
+    "300e4782a7c91c4ed0b897222cb6376bfa6f896454210ce87382d384fd553eef.png",
+    "a66430e2942fd55505a353922a8e734286c72e2812e84220b5b24ee6ed380206.png",
+    "83b1e00b645689b658a2e7d8746378c183c7b6eb51c440b577b1d2093712b649.png"
+   ]
+  },
+  {
+   "dataset": "smartdoc2015-ch2",
+   "category": "phone-photos-hard",
+   "keys": [
+    "06090",
+    "05247",
+    "02118",
+    "01622",
+    "02337",
+    "04133",
+    "01135",
+    "03143",
+    "01544",
+    "05329"
+   ]
+  },
+  {
+   "dataset": "tabrecset",
+   "category": "tables",
+   "keys": [
+    "172688330",
+    "6201791476",
+    "ia_100000002949_7",
+    "ia_100000004640_7",
+    "ia_100000013675_7",
+    "3901721124_2",
+    "0smalhpl",
+    "ia_100000060926_6",
+    "ia_100000049386_7",
+    "ia_100000045860_6"
+   ]
+  }
+ ]
+}

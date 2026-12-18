@@ -28,7 +28,8 @@ At the end it prints one screen of results and writes ``<work>/bakeoff-results-<
 (results.json, summary.md, environment and reader records: page IDs and numbers only) and
 ``<work>/bakeoff-predictions-dev-<date>.zip`` (predicted text of the public dev pages; your own
 photos' predictions only with ``--include-private-predictions``). Send both to the orchestrator;
-never commit or publish them. Held-out pages are never read: this script has no option for them.
+never commit or publish them. Held-out pages are never read here: ``heldout.py`` does that, once, for
+the finalists.
 
 ``--smoke`` checks the installation instead: every candidate is installed, its weights are fetched
 and hashed, and it reads ONE fixed public dev page (``SMOKE_PAGE``) twice, the second time with

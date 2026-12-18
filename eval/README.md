@@ -105,7 +105,7 @@ On Windows write `py` for `python` and `\` for `/`; nothing else changes. The sc
 set their own module path, so no `PYTHONPATH` is needed (`python -m iris_eval.<module>` still
 works for developers who set it).
 
-`score` writes `results.json` (schema `iris-results/1`) and `summary.md`. `--page-list <file>`
+`score` writes `results.json` (schema `iris-results/2`) and `summary.md`. `--page-list <file>`
 (JSON lines with `dataset` and `key`, as written by the WO-002 bake-off runner) restricts
 `run_reader.py` and `score.py` to those pages, e.g. a fixed subset. Add
 `--private-dir <folder>` to `run_reader.py` and `score.py` to include your own photos (it implies
@@ -332,7 +332,7 @@ belongs to one category; capture conditions go in the GT's `conditions` list.
   "id": "<dataset>/<native id>", "dataset": "...", "category": "receipts", "split": "dev",
   "image": "<path>",
   "conditions": ["crumpled", "low-light"],
-  "text":   {"lines": ["SHOP NAME", "Total 12.50"], "reading_order": true},
+  "text":   {"lines": ["SHOP NAME", "Total 12.50"], "reading_order": true, "complete": true},
   "tables": [{"cells": [{"row": 0, "col": 0, "rowSpan": 1, "colSpan": 1, "text": "Item"}]}],
   "pairs":  [{"key": "Total", "field": "total", "value": "12.50"}]
 }
@@ -340,10 +340,12 @@ belongs to one category; capture conditions go in the GT's `conditions` list.
 
 `null` (or absent) = not annotated, so that metric is skipped; `[]` = annotated, none present.
 `lines` are in reading order when `reading_order` is true. Keep line order natural; line breaks
-do not cost anything in CER. In a dev export, `image` is relative to the data directory.
+do not cost anything in CER. `complete` (optional, default true) is false when the page prints more
+text than `lines` holds; such a page has no CER, WER, order score or extra words, but its wrong,
+silent and missed words count (DECISIONS E29). In a dev export, `image` is relative to the data directory.
 
 What each converter produces (`research/eval/iris_eval/datasets/`): CORD rows of words and
-item/total fields; DocLayNet PDF text cells; FATURA region text and invoice fields; SmartDoc and
+item/total fields; DocLayNet PDF text cells outside formulas; FATURA region text and invoice fields; SmartDoc and
 BLN600 transcription lines in reading order; TabRecSet tables only; FUNSD entity text and
 question -> answer pairs; OmniDocBench text in reading order plus tables; PubTabNet tables and
 cell text. Each module's docstring gives the details.
@@ -363,8 +365,10 @@ mypy --config-file research/eval/pyproject.toml eval/*.py
 ## Metrics
 
 Defined in `research/eval/iris_eval/` (each module's docstring) and recorded in
-docs/DECISIONS.md E7: CER and WER (order-independent at line level, `iris-norm/1`
+docs/DECISIONS.md E7: CER and WER (order-independent at line level, `iris-norm/2`
 normalisation), reading order (CER in the reader's order plus a pairwise order score), TEDS and
 TEDS-struct, key-value accuracy, silent errors (words, numbers, cells, key-values; visible =
-flagged or confidence below the threshold, default 0.5), missed words, flag recall, false flags,
+flagged or confidence below the threshold, default 0.5), missed words, extra words (invented or
+repeated text, over predicted words), pages with repetition, ground-truth fields and amounts found
+in the text, flag recall, false flags,
 and cost (seconds per page, peak memory, model download size).

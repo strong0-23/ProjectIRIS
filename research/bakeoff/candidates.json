@@ -59,9 +59,13 @@
      "torch": true, "device": "cuda", "pages": "subset", "path": "heavy",
      "weights": "zai-org/GLM-OCR @ 2e85a62840ccac27daa451df36c736c4636b8628",
      "estimate": {"seconds_per_page": 15, "vram_gb": 5, "ram_gb": 3.5, "download_mb": 2657}},
+    {"name": "glm-ocr-regions", "reader": "glm_ocr", "variant": "regions", "requirements": "requirements.txt",
+     "torch": true, "device": "cuda", "pages": "subset", "path": "heavy", "models": "glm-ocr",
+     "weights": "as glm-ocr; layout: PaddlePaddle/PP-DocLayoutV4_safetensors @ 129c3f7aa406953441d56d443ac6883733d69f24; text lines: PP-OCRv6_small_det and PP-OCRv6_small_rec (Paddle's ONNX files, pinned in research/readers/_common/paddle_onnx.py)",
+     "estimate": {"seconds_per_page": 22, "vram_gb": 5, "ram_gb": 7.5, "download_mb": 2826}},
     {"name": "paddleocr-vl-1.8", "reader": "paddleocr_vl", "variant": null, "requirements": "requirements.txt",
      "torch": true, "device": "cuda", "pages": "subset", "path": "heavy",
-     "weights": "PaddlePaddle/PaddleOCR-VL-1.8 @ 104b2c073daf3dd0fa96d2f1eca46c5002f0e6f5",
-     "estimate": {"seconds_per_page": 15, "vram_gb": 3, "ram_gb": 3, "download_mb": 1931}}
+     "weights": "PaddlePaddle/PaddleOCR-VL-1.8 @ 104b2c073daf3dd0fa96d2f1eca46c5002f0e6f5; layout: PaddlePaddle/PP-DocLayoutV4_safetensors @ 129c3f7aa406953441d56d443ac6883733d69f24; text lines: PP-OCRv6 small, as in glm-ocr-regions",
+     "estimate": {"seconds_per_page": 16, "vram_gb": 3, "ram_gb": 7.5, "download_mb": 2099}}
   ]
 }

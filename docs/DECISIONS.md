@@ -114,8 +114,8 @@ the owner and Claude review the work.
 
 ### E7: Metric definitions
 **Rule.**
-- Normalisation `iris-norm/1`: NFKC, typographic quotes/dashes/minus to ASCII, drop zero-width and
-  control characters, collapse whitespace. Case and punctuation are kept.
+- Normalisation `iris-norm/1` (now `iris-norm/2`, E28): NFKC, typographic quotes/dashes/minus to
+  ASCII, drop zero-width and control characters, collapse whitespace. Case and punctuation are kept.
 - CER/WER are order-independent at line level (predicted lines re-sorted by where they best match
   the ground truth, or the reader's own order when that costs less); micro-averaged per category.
   Reading order is scored separately (CER in the reader's order and a pairwise order score).
@@ -129,6 +129,27 @@ the owner and Claude review the work.
   first. This is how E3's "silent errors weigh more" is applied.
 - Cost: seconds per page (mean, p50, p95), peak memory of the reader process, model download size.
 **Why.** Separates reading from ordering and visible from silent errors, as E2 and E3 require.
+
+**Amendment (orchestrator's task for WO-002 part 2, 18 Dec 2026; results schema `iris-results/2`).**
+- *Matched words only.* Predicted words are aligned to the ground-truth words. A word that stands in the
+  place of a ground-truth word and differs is **wrong**, and **silent** when neither flagged nor below the
+  threshold. Silent rate = silent words / ground-truth words. Each ground-truth word is counted at most
+  once, so no silent rate can exceed 100%. Numbers are the ground-truth words with a digit; a cell is
+  matched by its row and column in the paired table.
+- *Extra words.* A predicted word that stands for no ground-truth word (invented or repeated text) is
+  **extra**. Extra rate = extra words / predicted words. Extra numbers and extra cells are the same.
+- *Repetition.* A page is flagged when the reader wrote the same words back to back (a unit of up to 100
+  words, digits treated as equal) for at least 30 words more than the ground truth itself repeats. The two
+  limits are fixed in advance, not tuned.
+- *Fields found in text.* For pages with key-value ground truth: the share of ground-truth values that
+  appear in the reader's text, whether or not the reader says which field they are. Amounts are compared
+  as numbers (`1,290.00` = `1290.00`), other values by their letters and digits, as whole words. Each place
+  in the text counts for one value; values with fewer than two letters or digits are left out. Reported
+  for all values and for amounts alone.
+- Extra words, repetition and fields found are reported beside the silent and visible errors, never
+  mixed into them. Silent errors are still reported first.
+**Why.** Looping readers showed 148% silent errors, which says nothing. A reader without field
+extraction could not be judged on receipts, invoices and forms at all.
 
 ## Owner decisions on evaluation data (23 Nov 2026)
 
@@ -379,9 +400,10 @@ datasets failed).
   PaddleOCR: 0.5), else the harness default 0.5. Readers keep every recognised line (drop
   threshold 0) so doubtful text is flagged, not silently omitted. Thresholds are never tuned on
   our data.
-- Generative readers (Granite-Docling, GLM-OCR, PaddleOCR-VL, Florence-2) decode greedily and give
-  each word the lowest probability of the tokens that produced it. A reader whose model exposes
-  no confidence (the PaddleOCR-VL pipeline) reports none, so all its errors count as silent (E3).
+- Generative readers (Granite-Docling, GLM-OCR, PaddleOCR-VL, Florence-2; settings: E30) decode
+  greedily and give each word the lowest probability of the tokens that produced it. A reader whose
+  model exposes no confidence (the PaddleOCR-VL pipeline) reports none, so all its errors count as
+  silent (E3).
 **Why.** The candidates' dependency trees conflict (PyTorch builds, ONNX Runtime, PaddleX's
 pins), and E7's silent-error metric needs a declared threshold and real confidences.
 
@@ -462,3 +484,80 @@ library. Packages that are LGPL themselves stay out (E23). Nothing we ship may c
 Paddle's own files already work without shapely.
 **Why.** Nothing in the research environments is distributed. Refusing would have removed docTR and
 RapidOCR's three PP-OCRv6 candidates from the bake-off.
+
+## WO-002 part 2 decisions (coding agent, 18 Dec 2026; for orchestrator review)
+
+The new error definitions are in E7 (amendment).
+
+### E28: Normalisation `iris-norm/2`: formula markup and dot leaders
+**Rule.** Before the steps of `iris-norm/1`, on ground truth and predictions alike:
+- LaTeX becomes the characters it prints (`$\mathbf{a}_{(1)}$` -> `a(1)`, `2.67 \pm 1.15` ->
+  `2.67 ± 1.15`), with spaces where TeX prints them. Only known commands count, so paths, prices and
+  ordinary text stay as they are.
+- Dot leaders (five dots or more, as in a table of contents) become one space.
+Scores made with `iris-norm/1` cannot be compared with `iris-norm/2`.
+**Why.** Some ground truth (OmniDocBench, DocLayNet) and some readers write formulas as LaTeX, others
+as plain characters, for the same print. On the DocLayNet dev pages 2,283 "words" were single dots of
+leaders, 2,086 of them on one contents page.
+
+### E29: Ground truth says when it is incomplete; FATURA's text (D5, orchestrator)
+**Rule.**
+- `iris-gt/1` gets an optional `text.complete` (default true). False means that the page prints more text
+  than the ground truth holds. Such a page has no CER, WER, order score or extra words, because correct
+  reading would be punished; its wrong, silent and missed words still count.
+- FATURA: the text is the `OTHER` region plus the region lines it does not contain. Fields unchanged.
+- DocLayNet: the lines keep the PDF's own order. Sorted by height, as before, the lines of neighbouring
+  columns alternated, which no reader that returns whole paragraphs could match. Still no reading-order
+  claim. Cells inside `Formula` boxes are dropped (their PDF text is scrambled) and the page is
+  incomplete. A page whose text layer is letter-spaced (5% of its words or more in runs of single
+  letters) has no text ground truth.
+- OmniDocBench: a page is incomplete when it has a displayed formula, a masked or ignored region, or a
+  text or table region without transcription.
+- The rules look at annotations only, never at what a reader wrote. Splits are unchanged.
+**Why.** Found on dev pages only (docs/reports/wo002-bake-off-part2.md): every reader "missed" the same
+words because the ground truth was wrong, not the readers.
+
+### E30: Documented settings for Granite-Docling and PaddleOCR-VL-1.8
+**Rule.**
+- PaddleOCR-VL-1.8 reads a page region by region, as its model card documents: PP-DocLayoutV4 (Apache-2.0,
+  pinned commit) finds the regions and their order, the VLM reads each with the prompt for its kind.
+  Settings and clean-up steps are those of PaddleX's `PaddleOCR-VL-1.8` pipeline (read, not installed:
+  E23), including its rule that cuts off text repeated over and over. Known differences are listed at the
+  top of `readers/_common/regions.py`. Text outside the regions: E32.
+- Granite-Docling keeps the model card's whole-page prompt; new are the key-value cache and the stop text
+  `</doctag>` of Docling's own preset. It gets no repetition guard, because Docling's preset has none.
+- No setting was chosen by its score on our pages.
+- The transformers environment gets scipy 1.18.1 (BSD-3-Clause; docTR's environment already has it),
+  which transformers needs to sort PP-DocLayoutV4's regions.
+**Why.** Both looped. For PaddleOCR-VL the cause was our setup: whole pages with one "OCR:" prompt are
+not documented. For Granite-Docling the settings already matched; read again, it still looped on 25 of
+110 public pages, so its loops are the model's own.
+
+### E31: Held-out runs have their own script
+**Rule.** `research/bakeoff/heldout.py` is the only kit script that reads held-out pages. It needs
+`--heldout-scoring-run` and the finalists by name, writes to `<work>/heldout`, and its zip has totals
+only: no page IDs, no text. `bakeoff.py` still has no option for held-out pages.
+**Why.** E2 and WORKFLOW.md: held-out pages are scored by the runner, once, and never opened by an agent.
+
+### E32: Text outside the regions is read or flagged, never dropped; GLM-OCR by regions (D7, orchestrator)
+**Rule.** A reader that reads a page region by region must account for every text line on it:
+- PP-OCRv6 small finds the text lines of the whole page. A line is covered when regions that were read, and that
+  returned text, contain its middle axis except for at most one line height (for short lines, half the line).
+- A line that is not covered is read by the same model as a region of its own, with the text prompt.
+- If the model returns nothing for it, PP-OCRv6's own reading is added with the review flag
+  `outside-regions`. If that is empty too, the block has only its box and the flag.
+- Each page records how many lines were found, outside and flagged (`source.outsideRegions`).
+- Detection uses PaddleOCR's settings, but small pages are enlarged to a short side of 736 pixels (RapidOCR's
+  default). No value was chosen by its score on our pages (E20).
+
+Both region readers share one pipeline (`readers/_common/regions.py`): `paddleocr-vl-1.8` and
+`glm-ocr-regions`. The latter uses GLM-OCR's documented prompts for text, tables and formulas and its
+official toolkit's generation settings (greedy, 8,192 tokens, repetition penalty 1.1), with the layout model
+of PaddleOCR-VL (PP-DocLayoutV4). `glm-ocr` stays the whole-page mode.
+**Why.** E3. The documented pipelines skip what the layout model takes for a picture, without a word: on one
+form that was 63% of the page. A missing text that nobody is told about is worse than one to review.
+**Limit.** It catches lines that no region covers, not words the model leaves out inside a region it did read.
+A line that a region cuts through is read again in full, so part of its text can appear twice, without a flag.
+**Result.** On the subset both GLM-OCR modes make the same share of silent errors (4.49% whole page, 4.51%
+regions); whole page finds more receipt fields (183 against 181 of 189), so `glm-ocr` is the heavy finalist
+next to `paddleocr-vl-1.8`.

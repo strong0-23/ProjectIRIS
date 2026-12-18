@@ -45,3 +45,18 @@ def test_pairs_and_cost() -> None:
 def test_rejects_non_document() -> None:
     with pytest.raises(DocModelError):
         parse_document({"text": "plain"})
+
+
+def test_markup_over_several_words_is_normalised_as_one_line() -> None:
+    read = (("where", 0.9), ("$c", 0.8), ("_", 0.3), ("{1}$", 0.7), ("is", 0.6))
+    words = [{"text": t, "confidence": c} for t, c in read]
+    page = parse_document({"pages": [{"blocks": [{"type": "paragraph", "lines": [{"text": "where $c _ {1}$ is",
+                                                                                   "words": words}]}]}]})
+    assert [(w.text, w.confidence) for w in page.lines[0].words] == [("where", 0.9), ("c1", 0.3), ("is", 0.6)]
+
+
+def test_dot_leader_words_are_dropped() -> None:
+    words = [{"text": t, "confidence": 0.9} for t in ["Scope", *"." * 8, "7"]]
+    page = parse_document({"pages": [{"blocks": [{"type": "paragraph", "lines": [{"text": "Scope ........ 7",
+                                                                                   "words": words}]}]}]})
+    assert [w.text for w in page.lines[0].words] == ["Scope", "7"]

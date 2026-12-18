@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
+import pytest
+
 from iris_eval.datasets.cord_v2 import cord_lines, cord_pairs
-from iris_eval.datasets.doclaynet import doclaynet_lines
+from iris_eval.datasets.doclaynet import DocLayNet, doclaynet_lines, letter_spaced
 from iris_eval.datasets.fatura import fatura_gt
 from iris_eval.datasets.funsd import funsd_gt
-from iris_eval.datasets.omnidocbench import omnidoc_gt
+from iris_eval.datasets.omnidocbench import omnidoc_gt, transcribed
 from iris_eval.datasets.tabrecset import parse_label, tabrecset_tables
 from iris_eval.gt import parse_gt
 
@@ -40,12 +45,49 @@ def test_cord_rows_and_fields() -> None:
     assert cord_pairs({}) == [] and cord_lines({}) == []
 
 
-def test_doclaynet_cells_sorted_and_empty_page_is_not_annotated() -> None:
-    cells = {"cells": [{"bbox": [300, 100, 10, 10], "text": "b"}, {"bbox": [10, 100, 10, 10], "text": "a"},
-                       {"bbox": [0, 5, 1, 1], "text": "  title  "}, {"bbox": [0, 0, 1, 1], "text": " "}]}
-    assert doclaynet_lines(cells) == ["title", "a", "b"]
+def test_doclaynet_keeps_columns_together_and_empty_page_is_not_annotated() -> None:
+    cells = {"cells": [{"bbox": [0, 5, 1, 1], "text": "  title  "}, {"bbox": [0, 0, 1, 1], "text": " "},
+                       {"bbox": [10, 100, 10, 10], "text": "left 1"}, {"bbox": [10, 120, 10, 10], "text": "left 2"},
+                       {"bbox": [300, 100, 10, 10], "text": "right 1"}]}
+    assert doclaynet_lines(cells) == ["title", "left 1", "left 2", "right 1"]
     assert doclaynet_lines({"cells": []}) is None
     assert doclaynet_lines({}) is None
+
+
+def test_doclaynet_letter_spaced_text_layer_is_not_annotated() -> None:
+    broken = ["we re c e n t l y i n t roduced", "a new one"]
+    assert letter_spaced(broken)
+    assert doclaynet_lines({"cells": [{"bbox": [0, i, 1, 1], "text": t} for i, t in enumerate(broken)]}) is None
+    assert not letter_spaced(["Plan B is a go", "x y", "1 2 of 3"]) and not letter_spaced([])
+
+
+def test_doclaynet_formula_boxes_are_left_out_and_mark_the_page(tmp_path: Path) -> None:
+    files = {"p1": {"image": "core/PNG/p1.png", "cells": "extra/JSON/p1.json"},
+             "p2": {"image": "core/PNG/p2.png", "cells": "extra/JSON/p2.json"}}
+    coco = {"categories": [{"id": 3, "name": "Formula"}, {"id": 10, "name": "Text"}],
+            "images": [{"id": 1, "file_name": "p1.png"}, {"id": 2, "file_name": "p2.png"}],
+            "annotations": [{"image_id": 1, "category_id": 3, "bbox": [0, 50, 100, 20]},
+                            {"image_id": 2, "category_id": 10, "bbox": [0, 50, 100, 20]}]}
+    cells = {"cells": [{"bbox": [10, 10, 50, 8], "text": "where"}, {"bbox": [10, 55, 8, 8], "text": "x"}]}
+    (tmp_path / "pack.json").write_text(json.dumps({"population": [{"id": "p1"}, {"id": "p2"}], "files": files}))
+    (tmp_path / "extra/JSON").mkdir(parents=True)
+    for p in files:
+        (tmp_path / f"extra/JSON/{p}.json").write_text(json.dumps(cells))
+    with pytest.raises(FileNotFoundError, match="layout boxes"):
+        DocLayNet().convert(tmp_path, "p1")
+    (tmp_path / "core/COCO").mkdir(parents=True)
+    (tmp_path / "core/COCO/test.json").write_text(json.dumps(coco))
+    c = DocLayNet()
+    assert c.convert(tmp_path, "p1")["text"] == {"lines": ["where"], "reading_order": False, "complete": False}
+    assert c.convert(tmp_path, "p2")["text"] == {"lines": ["where", "x"], "reading_order": False}
+
+
+def test_fatura_other_holds_the_page_and_regions_add_only_what_it_lacks() -> None:
+    ann = {"TOTAL": {"text": "TOTAL : 12.50 $"}, "SELLER_NAME": {"text": "Synthetic Co"},
+           "OTHER": {"text": "INVOICE\nTOTAL: 12.50 $\nthank you"}}
+    lines, pairs = fatura_gt(ann)
+    assert lines == ["INVOICE", "TOTAL: 12.50 $", "thank you", "Synthetic Co"]
+    assert [(p["field"], p["value"]) for p in pairs] == [("total", "12.50 $"), ("seller_name", "Synthetic Co")]
 
 
 def test_fatura_regions_fields_and_labels() -> None:
@@ -110,3 +152,12 @@ def test_omnidocbench_order_ignore_and_tables() -> None:
     lines2, ordered2, _ = omnidoc_gt({"layout_dets": [{"category_type": "text_block", "text": "x"}]})
     assert lines2 == ["x"] and ordered2 is False
     _valid(text={"lines": lines, "reading_order": ordered}, tables=tables)
+
+
+def test_omnidocbench_untranscribed_text_marks_the_page() -> None:
+    text = {"category_type": "text_block", "order": 0, "text": "x"}
+    table = {"category_type": "table", "order": 1, "html": "<table><tr><td>1</td></tr></table>"}
+    assert transcribed({"layout_dets": [text, table, {"category_type": "figure"}, {"category_type": "abandon"}]})
+    for d in ({"category_type": "equation_isolated", "latex": "x^2"}, {"category_type": "text_mask"},
+              {"category_type": "table"}, {"category_type": "text_block", "text": " "}, {**text, "ignore": True}):
+        assert not transcribed({"layout_dets": [text, d]})

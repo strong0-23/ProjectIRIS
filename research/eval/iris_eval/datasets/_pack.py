@@ -59,7 +59,7 @@ class PackConverter:
         return [ln.rstrip() for ln in text.splitlines() if ln.strip()]
 
 
-def page(image: Path | str, *, lines: list[str] | None, reading_order: bool = False,
+def page(image: Path | str, *, lines: list[str] | None, reading_order: bool = False, complete: bool = True,
          tables: list[dict[str, Any]] | None = None, pairs: list[dict[str, Any]] | None = None,
          conditions: list[str] | None = None, attrs: dict[str, Any] | None = None) -> dict[str, Any]:
     """The converter output for one page (``prepare`` adds schema, id, dataset, category, split)."""
@@ -70,6 +70,8 @@ def page(image: Path | str, *, lines: list[str] | None, reading_order: bool = Fa
         "tables": tables,
         "pairs": pairs,
     }
+    if lines is not None and not complete:
+        out["text"]["complete"] = False
     if attrs:
         out["source_attributes"] = attrs
     return out

@@ -5,6 +5,14 @@ transformers==5.27.1
 huggingface-hub==2.7.0
 Pillow==12.3.0
 torch==2.15.0
-# GLM-OCR's processor needs torchvision (BSD-3-Clause); it is in all four files, which are identical,
+# GLM-OCR's processor needs torchvision (BSD-3-Clause). The four files are identical,
 # so the kit installs one environment for the transformers readers.
 torchvision==0.29.2
+# PaddleOCR-VL's layout model needs scipy (BSD-3-Clause) to sort its regions.
+scipy==1.18.1
+# The region pipeline (_common/regions.py) finds text lines with PP-OCRv6 on ONNX Runtime (E32). Licences and
+# versions as in ppocrv6_onnx/requirements.txt: MIT, Apache-2.0, MIT, MIT.
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+pyclipper==1.4.0
+PyYAML==6.0.4

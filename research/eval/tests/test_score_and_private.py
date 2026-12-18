@@ -6,7 +6,8 @@ from PIL import Image
 
 from conftest import doc, para, word
 from iris_eval import score
-from iris_eval.gt import PageGT
+from iris_eval.docmodel import parse_document
+from iris_eval.gt import PageGT, Pair
 from iris_eval.private import PrivateDataError, load_private
 
 SECRET = "Zyxwvut Secretname"
@@ -94,3 +95,28 @@ def test_aggregate_micro_and_cost() -> None:
     assert "| dev | forms |" in score.summary_markdown(
         {"reader": "r", "created": "t", "splits": ["dev"], "datasets": ["d"],
          "confidence_threshold": 0.5, "normalisation": "n"}, aggs)
+
+
+def test_incomplete_ground_truth_scores_only_what_it_gives() -> None:
+    pred = parse_document(doc(para("alpha beta", "a displayed formula")))
+    full = PageGT("d/p", "d", "screenshots", "dev", "i.png", lines=["alpha beta gamma"], reading_order=True)
+    part = PageGT("d/q", "d", "screenshots", "dev", "i.png", lines=["alpha beta gamma"], reading_order=True,
+                  complete=False)
+    a, b = score.score_page(full, pred, 0.5), score.score_page(part, pred, 0.5)
+    assert a["text"] and a["order"] and b["text"] is None and b["order"] is None
+    assert b["silent"]["words"] == a["silent"]["words"]
+    agg = score.aggregate([b])
+    assert agg["cer"] is None and agg["extra_word_rate"] is None and agg["silent_word_rate"] is not None
+    assert score.aggregate([a])["extra_word_rate"] == 2 / 5
+
+
+def test_fields_and_repetition_reach_the_summary() -> None:
+    gt = PageGT("d/p", "d", "receipts", "dev", "i.png", pairs=[Pair(None, "total", "12.50"), Pair(None, None, "Tea")])
+    rec = score.score_page(gt, parse_document(doc(para("Tea 12.80 " + "again " * 40))), 0.5)
+    aggs = score.aggregate_all([rec], set())
+    a = aggs["dev|receipts"]
+    assert (a["fields_found_rate"], a["amounts_found_rate"], a["repetition_pages"]) == (0.5, 0.0, 1)
+    run = {"reader": "r", "created": "now", "splits": ["dev"], "datasets": ["d"], "confidence_threshold": 0.5,
+           "normalisation": "n"}
+    md = score.summary_markdown(run, aggs)
+    assert "| Fields found | Amounts found |" in md and "| 50.0% | 0.0% |" in md and "Tea" not in md

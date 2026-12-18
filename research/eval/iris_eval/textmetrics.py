@@ -1,7 +1,7 @@
 """Text and reading-order metrics.
 
 **Text (CER, WER) is order-independent at line level.** Ground-truth lines are normalised
-(``iris-norm/1``) and joined with single spaces. Each predicted line is anchored at the position
+(``iris-norm/2``) and joined with single spaces. Each predicted line is anchored at the position
 in that ground-truth text where it matches best (rapidfuzz partial-ratio alignment); predicted
 lines are re-sorted by anchor (lines matching nothing, score < 50, go last in their own order),
 joined with single spaces, and compared with the ground truth by Levenshtein distance. Anchoring

@@ -25,11 +25,26 @@ def test_flagged_wrong_word_is_visible() -> None:
     assert s.silent_words == 0 and s.wrong_numbers == 1
 
 
-def test_false_flag_and_missed_and_inserted() -> None:
+def test_false_flag_missed_and_extra() -> None:
     s = word_silent_errors(["a", "b", "c"], [W("a", 0.2), W("c")], 0.5)
     assert s.false_flags == 1 and s.missed_words == 1 and s.wrong_words == 0
     s = word_silent_errors(["a"], [W("a"), W("99")], 0.5)
-    assert s.wrong_words == 1 and s.wrong_numbers == 1 and s.silent_numbers == 1
+    assert (s.wrong_words, s.silent_words, s.extra_words, s.silent_extra_words) == (0, 0, 1, 1)
+    assert (s.gt_numbers, s.wrong_numbers, s.silent_numbers, s.extra_numbers) == (0, 0, 0, 1)
+    s = word_silent_errors(["a"], [W("a"), W("99", 0.1)], 0.5)  # a doubted extra word is no false flag
+    assert (s.extra_words, s.silent_extra_words, s.false_flags) == (1, 0, 0)
+
+
+def test_repeated_text_never_pushes_silent_errors_over_all_words() -> None:
+    gt = ["Total", "12.50", "Cash"]
+    s = word_silent_errors(gt, [W("Total"), W("12.80")] + [W("9")] * 500, 0.5)
+    assert s.silent_words <= s.wrong_words <= s.gt_words == 3 and s.extra_words == 499
+    assert s.silent_numbers <= s.gt_numbers == 1
+
+
+def test_a_number_in_place_of_a_word_is_an_extra_number() -> None:
+    s = word_silent_errors(["Tea"], [W("7ea")], 0.5)
+    assert (s.silent_words, s.gt_numbers, s.silent_numbers, s.extra_numbers) == (1, 0, 0, 1)
 
 
 def test_missing_confidence_counts_as_confident() -> None:
@@ -49,7 +64,14 @@ def test_cells() -> None:
     assert (s.gt_cells, s.wrong_cells, s.silent_cells) == (4, 2, 1)
     extra = grid([["q", ""]])
     s = cell_silent_errors([gt], [pred, extra], [(0, 0)], 0.5)
-    assert (s.wrong_cells, s.silent_cells) == (3, 2)
+    assert (s.wrong_cells, s.silent_cells, s.extra_cells, s.silent_extra_cells) == (2, 1, 1, 1)
+
+
+def test_cells_outside_the_ground_truth_grid_are_extra() -> None:
+    gt = grid([["a"]])
+    pred = Table((*grid([["a", "z", ""]]).cells, Cell(0, 0, 1, 1, "again", 0.1)))  # (0, 0) is given twice
+    s = cell_silent_errors([gt], [pred], [(0, 0)], 0.5)
+    assert (s.gt_cells, s.wrong_cells, s.extra_cells, s.silent_extra_cells) == (1, 0, 2, 1)
 
 
 def test_block_flag_reaches_words_end_to_end() -> None:

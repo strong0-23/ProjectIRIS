@@ -1,5 +1,5 @@
 """Build synthetic zip archives byte by byte for reader tests: members at chosen offsets (so a
-sparse file can hold members beyond 4 GB without using the disk), ZIP64 records and extra fields,
+sparse file can hold members beyond 4 GB without using the disk, on NTFS too), ZIP64 records and extra fields,
 or a > 4 GB archive *without* ZIP64 (offsets stored modulo 2**32), any method number, extra
 fields such as 0x7075 or 0x9901. Content is synthetic."""
 
@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import binascii
 import struct
+import sys
 import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import IO
 
 
 @dataclass
@@ -36,6 +38,39 @@ def deflated(name: str, data: bytes, **kw: object) -> Member:
     return Member(name, c.compress(data) + c.flush(), len(data), binascii.crc32(data), 8, **kw)  # type: ignore[arg-type]
 
 
+def make_sparse(f: IO[bytes]) -> None:
+    """Let the gaps of ``f`` take no disk space. Linux and macOS file systems do this by themselves;
+    NTFS fills a gap with real zeros unless the file is marked sparse first."""
+    if sys.platform == "win32":
+        import ctypes
+        import msvcrt
+        from ctypes import wintypes
+
+        fsctl_set_sparse = 0x000900C4
+        control = ctypes.WinDLL("kernel32", use_last_error=True).DeviceIoControl
+        control.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.LPVOID,
+                            wintypes.DWORD, wintypes.LPDWORD, wintypes.LPVOID]
+        done = wintypes.DWORD()
+        if not control(msvcrt.get_osfhandle(f.fileno()), fsctl_set_sparse, None, 0, None, 0, ctypes.byref(done), None):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+
+def bytes_on_disk(path: Path) -> int:
+    """Disk space the file takes, which for a sparse file is far less than its size."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        size = ctypes.WinDLL("kernel32", use_last_error=True).GetCompressedFileSizeW
+        size.argtypes, size.restype = [wintypes.LPCWSTR, wintypes.LPDWORD], wintypes.DWORD
+        high = wintypes.DWORD()
+        low = size(str(path), ctypes.byref(high))
+        if low == 0xFFFFFFFF and ctypes.get_last_error():
+            raise ctypes.WinError(ctypes.get_last_error())
+        return int(high.value << 32 | low)
+    return path.stat().st_blocks * 512
+
+
 @dataclass
 class Built:
     path: Path
@@ -51,6 +86,7 @@ def build(path: Path, members: list[Member], *, zip64: bool = False, comment: by
     offsets: dict[str, int] = {}
     cd = bytearray()
     with path.open("wb") as f:
+        make_sparse(f)
         f.write(prefix)
         pos = len(prefix)
         for m in members:

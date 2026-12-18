@@ -9,7 +9,7 @@ otherwise the normalised Levenshtein distance between the two cells' texts.
 
 ``teds_struct`` ignores cell text (structure only). Differences from the official PubTabNet
 script: no ``thead``/``tbody`` nodes (the IRIS document model has no header flag yet) and text
-is compared after ``iris-norm/1`` rather than as raw HTML tokens, so values are close to, but not
+is compared after ``iris-norm/2`` rather than as raw HTML tokens, so values are close to, but not
 directly comparable with, published PubTabNet TEDS.
 
 On a page, GT and predicted tables are matched greedily by TEDS; the page score is the sum over

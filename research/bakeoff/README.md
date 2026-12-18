@@ -80,7 +80,16 @@ Everything lives in `eval\.data\bakeoff\` (git-ignored). To remove it all, delet
 `compare_ppocrv6.py` compares RapidOCR's PP-OCRv6 ONNX files with Paddle's official ones on one
 page (DECISIONS E24); how to run it is at the top of the script.
 
-There is no option for held-out pages: finalists are run on held-out later, by a separate step.
+`bakeoff.py` has no option for held-out pages. The finalists are read and scored on them once, by a
+separate script, after the orchestrator has approved them (DECISIONS E31):
+
+```
+py -3.14 research\bakeoff\heldout.py --dry-run --only <finalists> --private-dir D:\IRIS-private
+py -3.14 research\bakeoff\heldout.py --heldout-scoring-run --only <finalists> --private-dir D:\IRIS-private
+```
+
+It ends with the path of `heldout-results-<date>.zip` (totals only). Send that file; the folder
+`eval\.data\bakeoff\heldout\` stays on the PC and no agent opens it.
 
 ## Pages
 

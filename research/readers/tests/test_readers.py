@@ -494,6 +494,20 @@ def test_run_pages_resume_and_failures(tmp_path: Path) -> None:
     assert (tmp_path / "out" / "reader.json").read_text(encoding="utf-8") == meta
 
 
+def test_generation_stops_after_the_stop_text() -> None:
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+
+    class Tok:
+        def decode(self, ids: Any, skip_special_tokens: bool = False) -> str:
+            return "".join(chr(int(i)) for i in ids)
+
+    (stop,) = vlm._stop_after("</d>", Tok(), 4)
+    assert not stop(torch.tensor([[ord(c) for c in "</d>ab"]]), None).item()  # in the prompt: not counted
+    assert not stop(torch.tensor([[ord(c) for c in "<d>ab</d"]]), None).item()
+    assert stop(torch.tensor([[ord(c) for c in "<d>ab</d>"]]), None).item()
+
+
 def test_peak_rss_is_reported() -> None:
     v = irisdoc.peak_rss_bytes()
     assert v is not None and v > 1_000_000  # None on Windows hid a broken call until the first run there

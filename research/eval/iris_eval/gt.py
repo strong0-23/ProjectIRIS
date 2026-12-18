@@ -7,14 +7,17 @@
   "dataset": "...", "category": "...", "split": "dev" | "heldout",
   "image": "<path to the page image>",
   "conditions": ["crumpled", "low-light", ...],
-  "text":   {"lines": ["..."], "reading_order": true} | null,
+  "text":   {"lines": ["..."], "reading_order": true, "complete": true} | null,
   "tables": [{"cells": [{"row", "col", "rowSpan", "colSpan", "text"}]}] | null,
   "pairs":  [{"key": "..." | null, "field": "..." | null, "value": "..."}] | null
 }
 ```
 
 ``null`` means "not annotated": that metric is not scored for the page. An empty list means
-"annotated, and there are none".
+"annotated, and there are none". ``text.complete: false`` (default true) means that the page prints
+more text than the lines give, such as displayed formulas the dataset does not transcribe. A
+reader must not be charged for reading it, so only what the lines do give is scored there: missed
+and silently wrong words, but no CER, WER, reading order or extra words.
 """
 
 from __future__ import annotations
@@ -65,6 +68,7 @@ class PageGT:
     conditions: list[str] = field(default_factory=list)
     lines: list[str] | None = None
     reading_order: bool = False
+    complete: bool = True
     tables: list[Table] | None = None
     pairs: list[Pair] | None = None
 
@@ -95,11 +99,13 @@ def parse_gt(d: dict[str, Any]) -> PageGT:
     text = d.get("text")
     lines: list[str] | None = None
     reading_order = False
+    complete = True
     if text is not None:
         if not isinstance(text.get("lines"), list):
             raise GTError("text.lines must be a list")
         lines = [str(x) for x in text["lines"]]
         reading_order = bool(text.get("reading_order", False))
+        complete = bool(text.get("complete", True))
     tables = None
     if d.get("tables") is not None:
         tables = [Table(tuple(_cell(c) for c in t["cells"])) for t in d["tables"]]
@@ -118,6 +124,7 @@ def parse_gt(d: dict[str, Any]) -> PageGT:
         conditions=[str(c) for c in d.get("conditions", [])],
         lines=lines,
         reading_order=reading_order,
+        complete=complete,
         tables=tables,
         pairs=pairs,
     )

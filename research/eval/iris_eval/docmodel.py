@@ -7,6 +7,8 @@ optional fields so early candidates can be scored before the model is final:
 - A block's text comes from its ``lines``; a table block without lines contributes its cells in
   row-major order, one line per cell; a key-value block without lines contributes ``key value``.
 - A word is *flagged* when it, its line or its block carries a non-empty ``flags`` list.
+- Formula markup and dot leaders can span words, so they are normalised per line; a word that comes
+  out of several takes the lowest confidence and any flag among them.
 - A word's confidence is its own, else its line's, else its block's; ``None`` when no level gives
   one (treated as confident: a reader that reports no confidence cannot hide behind it).
 - Cost comes from ``source``: ``timings.totalSeconds``, ``peakMemoryBytes`` and
@@ -17,6 +19,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+
+from rapidfuzz.distance import Levenshtein
 
 from .gt import Cell, Pair, Table
 from .normalize import words as split_words
@@ -71,6 +75,26 @@ def _text(v: Any) -> str:
     return "" if v is None else str(v)
 
 
+def _regroup(words: list[PredWord], tokens: list[str]) -> list[PredWord]:
+    """``tokens`` (the line normalised as a whole) with the confidence and flags of ``words``."""
+    out: list[PredWord] = []
+    src = dest = 0  # start of the changed stretch that runs up to the next unchanged word
+
+    def changed(src_end: int, dest_end: int) -> None:
+        near = words[src:src_end] or words[max(0, src - 1):src + 1]
+        confs = [w.confidence for w in near if w.confidence is not None]
+        conf = min(confs) if confs else None
+        out.extend(PredWord(t, conf, any(w.flagged for w in near)) for t in tokens[dest:dest_end])
+
+    for op in Levenshtein.opcodes([w.text for w in words], tokens):
+        if op.tag == "equal":
+            changed(op.src_start, op.dest_start)
+            out += words[op.src_start:op.src_end]
+            src, dest = op.src_end, op.dest_end
+    changed(len(words), len(tokens))
+    return out
+
+
 def _line(line: dict[str, Any], block_conf: float | None, block_flag: bool) -> PredLine:
     line_conf = _conf(line)
     conf = line_conf if line_conf is not None else block_conf
@@ -83,6 +107,9 @@ def _line(line: dict[str, Any], block_conf: float | None, block_flag: bool) -> P
             for token in split_words(_text(w)):
                 pw.append(PredWord(token, wc if wc is not None else conf, flag or _flagged(w)))
         text = " ".join(_text(w) for w in raw_words)
+        tokens = split_words(text)
+        if tokens != [w.text for w in pw]:
+            pw = _regroup(pw, tokens)
     else:
         text = _text(line)
         pw = [PredWord(t, conf, flag) for t in split_words(text)]

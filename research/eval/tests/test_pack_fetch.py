@@ -234,11 +234,12 @@ def test_doclaynet_pack(server: FakeServer, tmp_path: Path) -> None:
     images = [{"id": n, "file_name": f"{h}.png", "doc_category": "manuals", "precedence": 0}
               for n, h in enumerate(hashes)]
     images.append({"id": 99, "file_name": f"{hashes[0]}.png", "precedence": 1})  # redundant annotation
-    core = {"DocLayNet_core/COCO/test.json": json.dumps({"images": images, "annotations": []}).encode(),
+    core = {"DocLayNet_core/COCO/test.json": json.dumps(
+        {"images": images, "annotations": [], "categories": [{"id": 3, "name": "Formula"}]}).encode(),
             "DocLayNet_core/COCO/train.json": b"{}"}
     core |= {f"DocLayNet_core/PNG/{h}.png": fake_bytes(h, 5000) for h in hashes}
     extra = {f"DocLayNet_extra/JSON/{h}.json": json.dumps({"cells": [
-        {"bbox": [10, 20, 5, 5], "text": "second"}, {"bbox": [10, 5, 5, 5], "text": "first"}]}).encode()
+        {"bbox": [10, 5, 5, 5], "text": "first"}, {"bbox": [10, 20, 5, 5], "text": "second"}]}).encode()
         for h in hashes}
     extra |= {f"DocLayNet_extra/PDF/{h}.pdf": fake_bytes(h + "pdf", 5000) for h in hashes}
     m = with_sources("doclaynet", {"core": {"url": server.add("/core.zip", make_zip(core))},

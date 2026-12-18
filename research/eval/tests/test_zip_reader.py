@@ -24,7 +24,7 @@ from typing import Any
 import pytest
 from deflate64_encoder import encode, expand
 from fakeserver import FakeServer, serve
-from zipbuild import Member, build, deflated, stored
+from zipbuild import Member, build, bytes_on_disk, deflated, stored
 
 from iris_eval.manifests import load_manifest, validate_manifest
 from iris_eval.pack.aes import AES
@@ -80,7 +80,7 @@ def test_zip64_members_beyond_4gb_over_http_ranges(server: FakeServer, tmp_path:
           stored("top/far.jpg", b"far away " * 100, offset=G + 1000),
           deflated("top/farther.txt", b"y" * 300, offset=2 * G + 5)]
     b = build(tmp_path / "z64.zip", ms, zip64=True)
-    assert b.size > 2 * G and (tmp_path / "z64.zip").stat().st_blocks * 512 < 10 * 2**20  # sparse on disk
+    assert b.size > 2 * G and bytes_on_disk(b.path) < 10 * 2**20  # sparse on disk
     rf = RemoteFile(server.add("/z64.zip", b.path))
     rf.prefetch(rf.size - (1 << 16) - 22, (1 << 16) + 22)
     arc = ZipArchive(rf, rf.size, prefetch=rf.prefetch)

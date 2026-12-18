@@ -9,7 +9,10 @@ Predictions are one IRIS document JSON per page at ``<predictions>/<dataset>/<ke
 layout). A page with no prediction is scored as an empty output and counted in
 ``missing_predictions``: nothing is skipped silently.
 
-Outputs (``--out``): ``results.json`` (schema ``iris-results/1``: run info, per-page metrics,
+Pages whose ground truth is incomplete (``text.complete: false``, ``gt``) have no CER, WER, reading
+order or extra words; their missed and silently wrong words still count.
+
+Outputs (``--out``): ``results.json`` (schema ``iris-results/2``: run info, per-page metrics,
 aggregates) and ``summary.md``. Neither ever contains document text, only IDs and numbers.
 """
 
@@ -27,23 +30,33 @@ from typing import Any
 
 from . import __version__
 from .docmodel import Cost, PredPage, parse_document
+from .fields import fields_found
 from .gt import CATEGORIES, PageGT, load_gt, parse_gt
 from .index import IndexEntry, load_index
 from .kv import score_pairs
 from .manifests import EVAL_ONLY_USES, list_manifests
 from .normalize import NORMALISATION_VERSION
+from .normalize import words as split_words
 from .private import PRIVATE_DIR_HELP, PrivateDataError, load_private, read_private_gt, require_private_root
+from .repetition import find_repetition
 from .silent import cell_silent_errors, word_silent_errors
 from .teds import match_tables
 from .textmetrics import score_text
 
-RESULTS_SCHEMA = "iris-results/1"
+RESULTS_SCHEMA = "iris-results/2"
 DEFAULT_THRESHOLD = 0.5
 HELDOUT_FLAG = "--heldout-scoring-run"
 
 
 def _empty_pred() -> PredPage:
     return PredPage(lines=[], tables=[], pairs=[], cost=Cost())
+
+
+def _gt_words(gt: PageGT) -> list[str]:
+    """Every word the ground truth gives for the page: its text, else its table cells."""
+    if gt.lines is not None:
+        return [w for ln in gt.lines for w in split_words(ln)]
+    return [w for t in gt.tables or [] for c in t.cells for w in split_words(c.text)]
 
 
 def score_page(gt: PageGT, pred: PredPage | None, threshold: float) -> dict[str, Any]:
@@ -56,10 +69,13 @@ def score_page(gt: PageGT, pred: PredPage | None, threshold: float) -> dict[str,
         "split": gt.split,
         "conditions": gt.conditions,
         "missing_prediction": missing,
+        "gt_text_complete": gt.lines is not None and gt.complete,
         "text": None,
         "order": None,
         "tables": None,
         "kv": None,
+        "fields": None,
+        "repetition": asdict(find_repetition([w.text for ln in p.lines for w in ln.words], _gt_words(gt))),
         "silent": {"words": None, "cells": None},
         "cost": {
             "seconds": p.cost.seconds,
@@ -69,15 +85,16 @@ def score_page(gt: PageGT, pred: PredPage | None, threshold: float) -> dict[str,
     }
     if gt.lines is not None:
         ts = score_text(gt.lines, p.lines, gt.reading_order)
-        rec["text"] = {
-            "gt_chars": ts.gt_chars,
-            "char_edits": ts.char_edits,
-            "cer": ts.cer,
-            "gt_words": ts.gt_words,
-            "word_edits": ts.word_edits,
-            "wer": ts.wer,
-        }
-        if gt.reading_order:
+        if gt.complete:
+            rec["text"] = {
+                "gt_chars": ts.gt_chars,
+                "char_edits": ts.char_edits,
+                "cer": ts.cer,
+                "gt_words": ts.gt_words,
+                "word_edits": ts.word_edits,
+                "wer": ts.wer,
+            }
+        if gt.complete and gt.reading_order:
             rec["order"] = {
                 "ordered_char_edits": ts.ordered_char_edits,
                 "cer_ordered": ts.cer_ordered,
@@ -97,6 +114,8 @@ def score_page(gt: PageGT, pred: PredPage | None, threshold: float) -> dict[str,
     if gt.pairs is not None:
         k = score_pairs(gt.pairs, p.pairs, threshold)
         rec["kv"] = {**asdict(k), "accuracy": k.accuracy, "precision": k.precision}
+        ff = fields_found(gt.pairs, [ln.text for ln in p.lines])
+        rec["fields"] = {**asdict(ff), "rate": ff.rate}
     return rec
 
 
@@ -122,7 +141,10 @@ def aggregate(pages: list[dict[str, Any]]) -> dict[str, Any]:
     order = [p["order"] for p in pages if p["order"]]
     tables = [p["tables"] for p in pages if p["tables"]]
     kv = [p["kv"] for p in pages if p["kv"]]
+    fields = [p["fields"] for p in pages if p["fields"]]
     sw = [p["silent"]["words"] for p in pages if p["silent"]["words"]]
+    # Extra words need complete ground truth: elsewhere they may well be printed on the page.
+    ew = [p["silent"]["words"] for p in pages if p["silent"]["words"] and p["gt_text_complete"]]
     sc = [p["silent"]["cells"] for p in pages if p["silent"]["cells"]]
     secs = [p["cost"]["seconds"] for p in pages if p["cost"]["seconds"] is not None]
     mems = [p["cost"]["peak_memory_bytes"] for p in pages if p["cost"]["peak_memory_bytes"] is not None]
@@ -135,6 +157,7 @@ def aggregate(pages: list[dict[str, Any]]) -> dict[str, Any]:
         return float(sum(r[k] for r in rows))
 
     wrong_w = s(sw, "wrong_words")
+    correct_w = s(sw, "pred_words") - wrong_w - s(sw, "extra_words")
     return {
         "pages": len(pages),
         "missing_predictions": sum(1 for p in pages if p["missing_prediction"]),
@@ -152,13 +175,21 @@ def aggregate(pages: list[dict[str, Any]]) -> dict[str, Any]:
         "kv_accuracy": _ratio(s(kv, "correct"), s(kv, "gt_pairs")),
         "kv_precision": _ratio(s(kv, "correct"), s(kv, "pred_pairs")),
         "kv_silent_wrong_values": int(s(kv, "silent_wrong_values")),
+        "field_pages": len(fields),
+        "field_values": int(s(fields, "gt_values")),
+        "fields_found_rate": _ratio(s(fields, "found"), s(fields, "gt_values")),
+        "amounts_found_rate": _ratio(s(fields, "amounts_found"), s(fields, "gt_amounts")),
         "silent_word_rate": _ratio(s(sw, "silent_words"), s(sw, "gt_words")),
         "wrong_word_rate": _ratio(wrong_w, s(sw, "gt_words")),
         "flag_recall": _ratio(wrong_w - s(sw, "silent_words"), wrong_w),
-        "false_flag_rate": _ratio(s(sw, "false_flags"), s(sw, "pred_words") - wrong_w),
+        "false_flag_rate": _ratio(s(sw, "false_flags"), correct_w),
         "missed_word_rate": _ratio(s(sw, "missed_words"), s(sw, "gt_words")),
         "silent_number_rate": _ratio(s(sw, "silent_numbers"), s(sw, "gt_numbers")),
         "silent_cell_rate": _ratio(s(sc, "silent_cells"), s(sc, "gt_cells")),
+        "extra_word_rate": _ratio(s(ew, "extra_words"), s(ew, "pred_words")),
+        "silent_extra_word_rate": _ratio(s(ew, "silent_extra_words"), s(ew, "pred_words")),
+        "extra_cell_rate": _ratio(s(sc, "extra_cells"), s(sc, "pred_cells")),
+        "repetition_pages": sum(1 for p in pages if p["repetition"]["flag"]),
         "seconds_per_page_mean": _mean(secs),
         "seconds_per_page_p50": _pct(secs, 0.5),
         "seconds_per_page_p95": _pct(secs, 0.95),
@@ -211,10 +242,14 @@ COLUMNS: list[tuple[str, Callable[[dict[str, Any]], str]]] = [
     ("TEDS", lambda a: _fmt(a["teds"])),
     ("TEDS-struct", lambda a: _fmt(a["teds_struct"])),
     ("KV accuracy", lambda a: _fmt(a["kv_accuracy"], pct=True)),
+    ("Fields found", lambda a: _fmt(a["fields_found_rate"], pct=True)),
+    ("Amounts found", lambda a: _fmt(a["amounts_found_rate"], pct=True)),
     ("Silent words", lambda a: _fmt(a["silent_word_rate"], pct=True)),
     ("Silent numbers", lambda a: _fmt(a["silent_number_rate"], pct=True)),
     ("Silent cells", lambda a: _fmt(a["silent_cell_rate"], pct=True)),
     ("Missed words", lambda a: _fmt(a["missed_word_rate"], pct=True)),
+    ("Extra words", lambda a: _fmt(a["extra_word_rate"], pct=True)),
+    ("Repetition pages", lambda a: str(a["repetition_pages"])),
     ("Flag recall", lambda a: _fmt(a["flag_recall"], pct=True)),
     ("s/page mean", lambda a: _fmt(a["seconds_per_page_mean"], digits=2)),
     ("s/page p95", lambda a: _fmt(a["seconds_per_page_p95"], digits=2)),
@@ -231,6 +266,7 @@ def summary_markdown(run: dict[str, Any], aggregates: dict[str, Any]) -> str:
         f"- Splits: {', '.join(run['splits'])}; datasets: {', '.join(run['datasets']) or '-'}",
         f"- Confidence threshold: {run['confidence_threshold']}; normalisation: {run['normalisation']}",
         "- CER/WER: order-independent at line level; '-' means not annotated or not applicable.",
+        "- Silent, missed and extra words, repetition and fields found: docs/DECISIONS.md E7.",
         "",
     ]
     header = "| Split | Category | Dataset | " + " | ".join(c for c, _ in COLUMNS) + " |"

@@ -88,6 +88,23 @@ def _recorder() -> Any:
     return MaxProb()
 
 
+def _stop_after(stop: str, tokenizer: Any, prompt_len: int) -> Any:
+    """Ends generation once ``stop`` is in the last new tokens. transformers' own ``stop_strings`` first
+    works through the whole vocabulary, which took minutes here."""
+    import torch
+    from transformers import StoppingCriteria, StoppingCriteriaList
+
+    window = len(stop)  # no token is shorter than one character
+
+    class StopAfter(StoppingCriteria):  # type: ignore[misc]
+        def __call__(self, input_ids: Any, scores: Any, **kwargs: Any) -> Any:
+            new = input_ids[0, max(prompt_len, input_ids.shape[1] - window):]
+            found = stop in tokenizer.decode(new, skip_special_tokens=False)
+            return torch.tensor([found], dtype=torch.bool, device=input_ids.device)
+
+    return StoppingCriteriaList([StopAfter()])
+
+
 def prompt_length(model: Any, inputs: dict[str, Any]) -> int:
     """How many ids ``generate`` returns before the new ones: the whole prompt for a decoder-only model,
     only the decoder's start token for an encoder-decoder (Florence-2)."""
@@ -96,16 +113,21 @@ def prompt_length(model: Any, inputs: dict[str, Any]) -> int:
     return int(inputs["input_ids"].shape[1])
 
 
-def generate(model: Any, inputs: dict[str, Any], tokenizer: Any, max_new_tokens: int) -> tuple[str, list[float], int]:
-    """Greedy generation; returns (text, one probability per character, new token count)."""
+def generate(model: Any, inputs: dict[str, Any], tokenizer: Any, max_new_tokens: int,
+             stop: str | None = None, **options: Any) -> tuple[str, list[float], int]:
+    """Greedy generation; returns (text, one probability per character, new token count). The answer
+    ends after the first ``stop`` text. ``options`` go to ``model.generate``, e.g. ``use_cache=True``
+    for a model whose own settings switch it off."""
     import torch
     from transformers import LogitsProcessorList
 
     rec = _recorder()
     prompt_len = prompt_length(model, inputs)
+    if stop is not None:
+        options["stopping_criteria"] = _stop_after(stop, tokenizer, prompt_len)
     with torch.inference_mode():
         out = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False, num_beams=1,
-                             logits_processor=LogitsProcessorList([rec]))
+                             logits_processor=LogitsProcessorList([rec]), **options)
     ids = [int(t) for t in out[0, prompt_len:].tolist()]
     probs = rec.probs[: len(ids)] + [1.0] * max(0, len(ids) - len(rec.probs))
     text, conf = decode_with_probs(tokenizer, ids, probs)
@@ -163,3 +185,12 @@ def rgb(image: Path) -> Any:
 
     with Image.open(image) as im:
         return im.convert("RGB")
+
+
+def ask(model: Any, processor: Any, img: Any, prompt: str, device: str, dtype: Any, max_new_tokens: int,
+        **options: Any) -> tuple[str, list[float], int]:
+    """One image and one prompt through the model's chat template; answers as ``generate`` does."""
+    messages = [{"role": "user", "content": [{"type": "image", "image": img}, {"type": "text", "text": prompt}]}]
+    raw = processor.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, return_dict=True,
+                                        return_tensors="pt")
+    return generate(model, to_device(raw, device, dtype), processor.tokenizer, max_new_tokens, **options)

@@ -2,7 +2,7 @@
 
 A ground-truth pair is *correct* when some unused predicted pair has
 
-- the same value after ``iris-norm/1``, and
+- the same value after ``iris-norm/2``, and
 - a compatible key: equal ``field`` names when both sides name a field; otherwise key texts with
   a normalised similarity >= 80 (rapidfuzz ratio, trailing ``:`` ignored) when both give a key;
   otherwise any key (value-only match).

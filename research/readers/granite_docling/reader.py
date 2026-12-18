@@ -1,7 +1,13 @@
 """Granite-Docling-258M (IBM, Apache-2.0): whole page -> DocTags, read with transformers.
 
-Prompt "Convert this page to docling." (the model card's), greedy, up to 8192 new tokens. The
-DocTags answer is parsed by ``irisdoc.parse_doctags``: text leaves become blocks (titles and
+Settings are those of the model card and of Docling's own preset for this model: prompt "Convert this
+page to docling.", greedy, up to 8192 new tokens, half precision on the GPU, key-value cache on (the
+weights' ``generation_config.json`` switches it off), stop at ``</doctag>``; page images as the
+processor prepares them (longest edge 2048, tiles of 512). Docling's preset has no guard against
+repeated text and neither does this reader: on photos and forms the model often falls into a loop and
+runs to the token limit (docs/DECISIONS.md E30).
+
+The DocTags answer is parsed by ``irisdoc.parse_doctags``: text leaves become blocks (titles and
 section headers -> heading, list items -> list, page header/footer -> other, the rest ->
 paragraph) with their ``<loc_*>`` boxes (0..500 grid) scaled to page pixels; ``<otsl>`` tables
 become table blocks with spans from ``lcel``/``ucel``/``xcel``.
@@ -26,6 +32,7 @@ REPO = "ibm-granite/granite-docling-258M"
 REVISION = "982fe3b40f2fa73c365bdb1bcacf6c81b7184bfe"
 PROMPT = "Convert this page to docling."
 MAX_NEW_TOKENS = 8192
+STOP = "</doctag>"
 THRESHOLD = 0.5
 
 
@@ -51,14 +58,15 @@ class Reader:
     def info(self) -> irisdoc.ReaderInfo:
         return irisdoc.ReaderInfo("granite-docling-258m", "transformers", self.models, THRESHOLD,
                                   {"prompt": PROMPT, "max_new_tokens": MAX_NEW_TOKENS, "decoding": "greedy",
-                                   "dtype": str(self.dtype), "device": self.device})
+                                   "use_cache": True, "stop": STOP, "dtype": str(self.dtype), "device": self.device})
 
     def read(self, image: Path) -> tuple[int, int, list[dict[str, Any]]]:
         img = vlm.rgb(image)
         messages = [{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": PROMPT}]}]
         prompt = self.processor.apply_chat_template(messages, add_generation_prompt=True)
         inputs = vlm.to_device(self.processor(text=prompt, images=[img], return_tensors="pt"), self.device, self.dtype)
-        text, conf, n = vlm.generate(self.model, inputs, self.processor.tokenizer, MAX_NEW_TOKENS)
+        text, conf, n = vlm.generate(self.model, inputs, self.processor.tokenizer, MAX_NEW_TOKENS, stop=STOP,
+                                    use_cache=True)
         self.tokens = n
         return img.width, img.height, irisdoc.doctags_blocks(text, img.width, img.height, conf)
 

@@ -177,7 +177,7 @@ def token_rows(tokens: Sequence[str]) -> list[list[tuple[int, int]]]:
 
 def build_cells(rows: list[list[tuple[int, int]]], content: dict[int, list[px.Line]]) -> list[dict[str, Any]]:
     """IRIS cells from the structure; ``content`` maps the running cell number to its text pieces."""
-    cells = irisdoc.grid_to_cells([[("", rs, cs) for rs, cs in row] for row in rows])
+    cells: list[dict[str, Any]] = irisdoc.grid_to_cells([[("", rs, cs) for rs, cs in row] for row in rows])
     for n, c in enumerate(cells):
         pieces = [p for p in content.get(n, []) if p.text.strip()]
         c["text"] = " ".join(" ".join(p.text for p in pieces).split())
@@ -196,7 +196,8 @@ def merge_to(rects: list[list[float]], n: int) -> list[list[float]]:
         return []
     centres = np.array([[(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] for r in rects], np.float32)
     cv2.setRNGSeed(0)
-    _, labels, _ = cv2.kmeans(centres, n, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 100, 1e-4), 10,
+    labels: Any = np.empty((len(rects), 1), np.int32)  # only written to: some cv2 type stubs refuse None
+    _, labels, _ = cv2.kmeans(centres, n, labels, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 100, 1e-4), 10,
                               cv2.KMEANS_PP_CENTERS)
     return [_union([r for r, lb in zip(rects, labels.ravel(), strict=True) if lb == k])
             for k in range(n) if (labels.ravel() == k).any()]
@@ -338,7 +339,8 @@ class Reader:
                       "doc_orientation": False, "unwarping": False, "formula": False, "seal": False, "chart": False})
 
     def lines(self, img: Any) -> list[px.Line]:
-        return px.read_lines(img, self.m["det"], self.m["ori"], self.m["rec"])
+        found: list[px.Line] = px.read_lines(img, self.m["det"], self.m["ori"], self.m["rec"])
+        return found
 
     def table(self, img: Any, box: BoxT, page_lines: list[px.Line]) -> Table | None:
         import numpy as np
@@ -423,7 +425,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.pages is None or a.out is None:
         ap.error("--pages and --out are required")
-    return irisdoc.run_pages(r.info, r.load, r.read, a)
+    code: int = irisdoc.run_pages(r.info, r.load, r.read, a)
+    return code
 
 
 if __name__ == "__main__":

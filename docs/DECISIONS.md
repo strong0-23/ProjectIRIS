@@ -71,7 +71,7 @@ errors (wrong output with no flag) are scored separately and weigh more than vis
 **Why.** Users act on what the engine returns. A visible doubt costs a glance; a silent error
 costs trust.
 
-### E4: Stack, provisional until the bake-off
+### E4: Stack, confirmed after the bake-off (E33)
 **Rule.**
 - **Engine:** TypeScript, one codebase for both runtimes. Models run through ONNX Runtime
   (`onnxruntime-web` in the browser with WebGPU/WASM, `onnxruntime-node` on the server).
@@ -79,6 +79,7 @@ costs trust.
   the bake-off, scoring, converting models to ONNX, and any fine-tuning.
 **Why.** One language for the engine that ships in both runtimes; Python where the model
 ecosystem is. Confirmed or revised after WO-002, depending on which candidates convert to ONNX.
+**Confirmed** (owner, 22 Dec 2026): every model chosen in E33 has official ONNX files from its makers.
 
 ### E5: Orchestrator, Git agent, coding agent
 **Rule.** Work runs through the roles in `docs/WORKFLOW.md`. The orchestrator (the owner with
@@ -561,3 +562,39 @@ A line that a region cuts through is read again in full, so part of its text can
 **Result.** On the subset both GLM-OCR modes make the same share of silent errors (4.49% whole page, 4.51%
 regions); whole page finds more receipt fields (183 against 181 of 189), so `glm-ocr` is the heavy finalist
 next to `paddleocr-vl-1.8`.
+
+## Model choice and milestone 1 close (owner and orchestrator, 22 Dec 2026)
+
+Held-out results: `docs/reports/wo002-heldout.md`.
+
+### E33: The models of v1.0 (owner)
+**Rule.**
+- **Text, in every runtime (browser and local service):** PP-OCRv6 small from Paddle's official ONNX files
+  (`PP-OCRv6_small_det`, `PP-OCRv6_small_rec`, `PP-LCNet_x1_0_textline_ori`; Apache-2.0), pinned as in
+  `research/readers/_common/paddle_onnx.py` (E23).
+- **Layout and tables, on the local service:** PP-StructureV3's layout and table models, official ONNX files (Apache-2.0),
+  as in `research/readers/ppstructurev3`, with PP-OCRv6 small for the text. In the browser, structure follows once these
+  models fit a browser's memory (milestones 4 and 5); until then the browser returns text and simple structure.
+- **No heavy reader in v1.0.** GLM-OCR, PaddleOCR-VL, Granite-Docling, Florence-2 and docTR are not used. The engine keeps
+  its reader stage swappable, so a reader can be added later by a new owner decision.
+- **Never silent (E3) rests on the engine's own checks:** calibrated confidence, format and arithmetic checks and photo
+  quality (milestone 3), not on a second reader.
+**Why.**
+- PP-OCRv6 small held up on held-out pages (4.3% silent words, against 6.2% on dev), is small (about 38 MB of
+  models) and fast on a CPU, so one reader serves phones, browsers and PCs.
+- PP-StructureV3 is the only finalist that rebuilds tables (held-out TEDS 0.92 on PubTabNet).
+- GLM-OCR was the most accurate on receipts (3.1% silent words against 8.8%), but on some unseen pages it wrote text that
+  is not on the page (17% extra words on hard photos), it is weak on tables and it needs a GPU. The owner chose one model
+  family: lighter, the same in every runtime, no GPU needed.
+- PaddleOCR-VL-1.8 failed to load in the held-out run and was not run again: it reports no confidence, so it cannot flag
+  its own errors (E3); it found only 84% of the fields on the owner's receipts (dev); and PP-StructureV3 covers tables.
+- Paddle's official PP-OCRv6 small files and RapidOCR's copies scored the same on dev (6.7% silent words each); the
+  official files are D1's choice (E23) and also run inside PP-StructureV3.
+**Known gap.** On receipts PP-OCRv6 small leaves 8.8% of words wrong without a flag (held-out CORD). Milestone 3 measures
+its checks against that number.
+
+### E34: Text files are stored with LF (orchestrator)
+**Rule.** `.gitattributes` sets `* text=auto eol=lf`: git stores and checks out text files with LF on every system and
+detects binary files by itself.
+**Why.** Files edited on Windows came back with CRLF, so every line showed as changed and reviews of the real changes were
+hard to read.
